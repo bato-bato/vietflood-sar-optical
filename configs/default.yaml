@@ -1,0 +1,39 @@
+project:
+  name: vietflood-sar-optical
+  seed: 42
+  data_dir: data
+  raw_sen1floods11_dir: data/raw/sen1floods11
+  vietnam_data_dir: data/vietnam
+  checkpoints_dir: checkpoints
+  reports_dir: reports
+  outputs_dir: outputs/vietnam_case
+
+sen1floods11:
+  gcs_base_url: https://storage.googleapis.com/sen1floods11/v1.1
+  invalid_label_value: -1
+  # Sentinel-2 6-band subset used by optical & fusion models (1-based GDAL band indices):
+  # B02 (Blue)=2, B03 (Green)=3, B04 (Red)=4, B08 (NIR)=8, B11 (SWIR1)=12, B12 (SWIR2)=13
+  s2_selected_band_indices: [1, 2, 3, 7, 11, 12]
+  s2_selected_band_names: [B02, B03, B04, B08, B11, B12]
+  s1_band_names: [VV, VH]
+  s1_clip_db: [-30.0, 5.0]
+  s2_scale_factor: 10000.0
+  s2_clip_reflectance: [0.0, 1.0]
+
+cloud_occlusion:
+  coverages: [0.0, 0.3, 0.6, 0.9]
+  base_seed: 2026
+
+vietnam_case:
+  name: quang_binh_oct2020_flood
+  description: "Historic Central Vietnam flood in Quang Binh (Le Thuy / Kien Giang - Nhat Le basin), Oct 2020"
+  # [min_lon, min_lat, max_lon, max_lat] in EPSG:4326
+  bbox: [106.58, 17.15, 106.88, 17.42]
+  metric_crs: EPSG:32648
+  resolution_m: 10.0
+  slope_shadow_threshold_deg: 12.0
+  optical_cloud_fallback_threshold: 0.40
+  windows:
+    pre_flood: "2020-08-01/2020-09-25"
+    peak_flood: "2020-10-15/2020-10-25"
+    post_flood: "2020-11-10/2020-12-15"
