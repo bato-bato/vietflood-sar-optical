@@ -1,0 +1,384 @@
+{
+  "splits": {
+    "train": {
+      "num_chips": 252,
+      "chips_with_invalid_mask": 205,
+      "chips_with_water": 219,
+      "pixels_total": 66060288,
+      "pixels_land": 51856372,
+      "pixels_water": 5447035,
+      "pixels_invalid": 8756881,
+      "land_pct": 78.499,
+      "water_pct": 8.246,
+      "invalid_cloud_pct": 13.256,
+      "water_pct_of_valid": 9.506
+    },
+    "valid": {
+      "num_chips": 89,
+      "chips_with_invalid_mask": 70,
+      "chips_with_water": 77,
+      "pixels_total": 23330816,
+      "pixels_land": 18057120,
+      "pixels_water": 2237605,
+      "pixels_invalid": 3036091,
+      "land_pct": 77.396,
+      "water_pct": 9.591,
+      "invalid_cloud_pct": 13.013,
+      "water_pct_of_valid": 11.026
+    },
+    "test": {
+      "num_chips": 90,
+      "chips_with_invalid_mask": 74,
+      "chips_with_water": 83,
+      "pixels_total": 23592960,
+      "pixels_land": 17951266,
+      "pixels_water": 2566101,
+      "pixels_invalid": 3075593,
+      "land_pct": 76.087,
+      "water_pct": 10.877,
+      "invalid_cloud_pct": 13.036,
+      "water_pct_of_valid": 12.507
+    },
+    "bolivia": {
+      "num_chips": 15,
+      "chips_with_invalid_mask": 14,
+      "chips_with_water": 15,
+      "pixels_total": 3932160,
+      "pixels_land": 2412951,
+      "pixels_water": 454864,
+      "pixels_invalid": 1064345,
+      "land_pct": 61.365,
+      "water_pct": 11.568,
+      "invalid_cloud_pct": 27.068,
+      "water_pct_of_valid": 15.861
+    }
+  },
+  "events": {
+    "Bolivia": {
+      "num_chips": 15,
+      "land_pct": 61.36,
+      "water_pct": 11.57,
+      "invalid_cloud_pct": 27.07,
+      "water_pct_of_valid": 15.86
+    },
+    "Ghana": {
+      "num_chips": 53,
+      "land_pct": 62.02,
+      "water_pct": 4.16,
+      "invalid_cloud_pct": 33.83,
+      "water_pct_of_valid": 6.28
+    },
+    "India": {
+      "num_chips": 68,
+      "land_pct": 73.62,
+      "water_pct": 10.41,
+      "invalid_cloud_pct": 15.97,
+      "water_pct_of_valid": 12.39
+    },
+    "Mekong": {
+      "num_chips": 30,
+      "land_pct": 68.8,
+      "water_pct": 21.87,
+      "invalid_cloud_pct": 9.32,
+      "water_pct_of_valid": 24.12
+    },
+    "Nigeria": {
+      "num_chips": 18,
+      "land_pct": 65.59,
+      "water_pct": 20.1,
+      "invalid_cloud_pct": 14.31,
+      "water_pct_of_valid": 23.46
+    },
+    "Pakistan": {
+      "num_chips": 28,
+      "land_pct": 67.76,
+      "water_pct": 5.49,
+      "invalid_cloud_pct": 26.75,
+      "water_pct_of_valid": 7.5
+    },
+    "Paraguay": {
+      "num_chips": 67,
+      "land_pct": 87.0,
+      "water_pct": 7.97,
+      "invalid_cloud_pct": 5.04,
+      "water_pct_of_valid": 8.39
+    },
+    "Somalia": {
+      "num_chips": 26,
+      "land_pct": 73.73,
+      "water_pct": 5.13,
+      "invalid_cloud_pct": 21.13,
+      "water_pct_of_valid": 6.51
+    },
+    "Spain": {
+      "num_chips": 30,
+      "land_pct": 85.34,
+      "water_pct": 12.93,
+      "invalid_cloud_pct": 1.74,
+      "water_pct_of_valid": 13.15
+    },
+    "Sri-Lanka": {
+      "num_chips": 42,
+      "land_pct": 79.82,
+      "water_pct": 10.68,
+      "invalid_cloud_pct": 9.51,
+      "water_pct_of_valid": 11.8
+    },
+    "USA": {
+      "num_chips": 69,
+      "land_pct": 93.11,
+      "water_pct": 4.45,
+      "invalid_cloud_pct": 2.44,
+      "water_pct_of_valid": 4.56
+    }
+  },
+  "sentinel1_db_stats": {
+    "VV": {
+      "overall": {
+        "nan_pct": 2.1483,
+        "min": -59.1134,
+        "p01": -24.309,
+        "p05": -18.8619,
+        "median": -9.8094,
+        "mean": -10.4356,
+        "std": 4.1864,
+        "p95": -5.1303,
+        "p99": -2.3836,
+        "max": 27.6591
+      },
+      "water_pixels": {
+        "nan_pct": 0.0,
+        "min": -49.968,
+        "p01": -29.6675,
+        "p05": -25.8718,
+        "median": -17.3194,
+        "mean": -16.9538,
+        "std": 5.8647,
+        "p95": -7.7051,
+        "p99": -5.3348,
+        "max": 12.4872
+      },
+      "land_pixels": {
+        "nan_pct": 0.0,
+        "min": -59.1134,
+        "p01": -18.2095,
+        "p05": -15.0791,
+        "median": -9.5508,
+        "mean": -9.7193,
+        "std": 3.1592,
+        "p95": -5.0457,
+        "p99": -2.3021,
+        "max": 27.6591
+      }
+    },
+    "VH": {
+      "overall": {
+        "nan_pct": 2.1483,
+        "min": -66.5123,
+        "p01": -34.4921,
+        "p05": -26.9296,
+        "median": -16.3422,
+        "mean": -17.3106,
+        "std": 4.8849,
+        "p95": -11.6435,
+        "p99": -9.5494,
+        "max": 16.7634
+      },
+      "water_pixels": {
+        "nan_pct": 0.0,
+        "min": -54.6115,
+        "p01": -46.9676,
+        "p05": -37.4858,
+        "median": -25.4283,
+        "mean": -25.7229,
+        "std": 6.6324,
+        "p95": -15.7084,
+        "p99": -12.9826,
+        "max": -0.2375
+      },
+      "land_pixels": {
+        "nan_pct": 0.0,
+        "min": -66.5123,
+        "p01": -26.6866,
+        "p05": -22.4317,
+        "median": -16.0206,
+        "mean": -16.3767,
+        "std": 3.4712,
+        "p95": -11.5694,
+        "p99": -9.5033,
+        "max": 16.7634
+      }
+    }
+  },
+  "sentinel2_reflectance_stats": {
+    "B01": {
+      "selected_for_model": false,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.1138,
+      "median": 0.1423,
+      "mean": 0.1612,
+      "std": 0.0695,
+      "p95": 0.2775,
+      "p99": 0.4694,
+      "max": 0.9994
+    },
+    "B02": {
+      "selected_for_model": true,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.085,
+      "median": 0.1164,
+      "mean": 0.138,
+      "std": 0.0735,
+      "p95": 0.2619,
+      "p99": 0.47,
+      "max": 1.0318
+    },
+    "B03": {
+      "selected_for_model": true,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0767,
+      "median": 0.1136,
+      "mean": 0.1344,
+      "std": 0.0732,
+      "p95": 0.2557,
+      "p99": 0.4592,
+      "max": 1.0465
+    },
+    "B04": {
+      "selected_for_model": true,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0438,
+      "median": 0.0933,
+      "mean": 0.1195,
+      "std": 0.0861,
+      "p95": 0.2681,
+      "p99": 0.4804,
+      "max": 1.1274
+    },
+    "B05": {
+      "selected_for_model": false,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0668,
+      "median": 0.1252,
+      "mean": 0.1439,
+      "std": 0.0771,
+      "p95": 0.2736,
+      "p99": 0.47,
+      "max": 1.0765
+    },
+    "B06": {
+      "selected_for_model": false,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0759,
+      "median": 0.2417,
+      "mean": 0.2344,
+      "std": 0.0922,
+      "p95": 0.3597,
+      "p99": 0.5338,
+      "max": 1.1336
+    },
+    "B07": {
+      "selected_for_model": false,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0837,
+      "median": 0.2895,
+      "mean": 0.2796,
+      "std": 0.1088,
+      "p95": 0.4325,
+      "p99": 0.5851,
+      "max": 1.2043
+    },
+    "B08": {
+      "selected_for_model": true,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0687,
+      "median": 0.2681,
+      "mean": 0.2578,
+      "std": 0.103,
+      "p95": 0.4015,
+      "p99": 0.5356,
+      "max": 1.1084
+    },
+    "B8A": {
+      "selected_for_model": false,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0744,
+      "median": 0.317,
+      "mean": 0.3023,
+      "std": 0.1206,
+      "p95": 0.4703,
+      "p99": 0.6166,
+      "max": 1.2526
+    },
+    "B09": {
+      "selected_for_model": false,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0091,
+      "median": 0.0376,
+      "mean": 0.0477,
+      "std": 0.0332,
+      "p95": 0.1098,
+      "p99": 0.1536,
+      "max": 0.3892
+    },
+    "B10": {
+      "selected_for_model": false,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0006,
+      "median": 0.0019,
+      "mean": 0.0059,
+      "std": 0.013,
+      "p95": 0.0212,
+      "p99": 0.0721,
+      "max": 0.1735
+    },
+    "B11": {
+      "selected_for_model": true,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0259,
+      "median": 0.1962,
+      "mean": 0.1989,
+      "std": 0.0994,
+      "p95": 0.3686,
+      "p99": 0.4977,
+      "max": 1.3033
+    },
+    "B12": {
+      "selected_for_model": true,
+      "nan_pct": 0.0,
+      "min": 0.0,
+      "p01": 0.0,
+      "p05": 0.0145,
+      "median": 0.0963,
+      "mean": 0.1152,
+      "std": 0.0769,
+      "p95": 0.2655,
+      "p99": 0.3672,
+      "max": 1.3373
+    }
+  }
+}
