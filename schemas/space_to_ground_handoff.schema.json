@@ -1,0 +1,80 @@
+{
+  "description": "Metadata packet emitted by onboard CubeSat cloud screening for ground tasking.",
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scene_id": {
+      "minLength": 1,
+      "title": "Scene Id",
+      "type": "string"
+    },
+    "satellite_id": {
+      "default": "CUBESAT-3U-SIM",
+      "minLength": 1,
+      "title": "Satellite Id",
+      "type": "string"
+    },
+    "acquisition_time_utc": {
+      "format": "date-time",
+      "title": "Acquisition Time Utc",
+      "type": "string"
+    },
+    "aoi_bbox_wgs84": {
+      "description": "[min_lon, min_lat, max_lon, max_lat] in EPSG:4326",
+      "maxItems": 4,
+      "minItems": 4,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Aoi Bbox Wgs84",
+      "type": "array"
+    },
+    "predicted_cloud_fraction": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Predicted Cloud Fraction",
+      "type": "number"
+    },
+    "onboard_decision": {
+      "pattern": "^(downlink_priority|downlink_standard|discard_cloudy)$",
+      "title": "Onboard Decision",
+      "type": "string"
+    },
+    "optical_downlinked": {
+      "description": "False if discarded onboard due to heavy cloud cover",
+      "title": "Optical Downlinked",
+      "type": "boolean"
+    },
+    "edge_model_precision": {
+      "default": "int8",
+      "pattern": "^(fp32|fp16|int8|heuristic)$",
+      "title": "Edge Model Precision",
+      "type": "string"
+    }
+  },
+  "required": [
+    "scene_id",
+    "acquisition_time_utc",
+    "aoi_bbox_wgs84",
+    "predicted_cloud_fraction",
+    "onboard_decision",
+    "optical_downlinked"
+  ],
+  "title": "SpaceToGroundHandoff",
+  "type": "object"
+}
