@@ -1,0 +1,27 @@
+{
+  "inland_area_km2": 183.88,
+  "error_modes": {
+    "irrigated_rice_paddy_sar_ambiguity": {
+      "area_km2": 29.284,
+      "pct_of_inland": 15.93,
+      "mitigation": "Same-sensor SAR-consistent pre-flood baseline subtraction isolates genuine flood expansion."
+    },
+    "urban_double_bounce_flood_adjacent": {
+      "area_km2": 8.579,
+      "pct_of_inland": 4.67,
+      "mitigation": "Flag high-VV (> -7 dB) riverside settlements for interferometric coherence (InSAR) or ground-gauge verification."
+    },
+    "steep_slope_shadow_and_speckle": {
+      "slope_shadow_removed_km2": 0.1564,
+      "total_postproc_removed_km2": 0.6672,
+      "raw_peak_water_km2": 90.865,
+      "clean_peak_water_km2": 90.324,
+      "mitigation": "Copernicus DEM slope mask (> 12 deg) + morphological opening/closing + min-component filter."
+    },
+    "saturated_typhoon_cloud_ood_collapse": {
+      "optical_only_false_positive_km2": 92.5,
+      "raw_fusion_false_positive_km2": 91.16,
+      "mitigation": "Enforce explicit onboard cloud screening + Space-to-Ground Handoff routing to SAR_PRIORITY_FALLBACK when cloud >= 40%."
+    }
+  }
+}
