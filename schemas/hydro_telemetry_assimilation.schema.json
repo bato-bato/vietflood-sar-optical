@@ -1,0 +1,256 @@
+{
+  "$defs": {
+    "HydroStationMetadata": {
+      "description": "Metadata for a physical meteorological or hydrological gauging station.",
+      "properties": {
+        "station_id": {
+          "description": "Unique station identifier (e.g., NCHMF code)",
+          "minLength": 2,
+          "title": "Station Id",
+          "type": "string"
+        },
+        "station_name": {
+          "minLength": 2,
+          "title": "Station Name",
+          "type": "string"
+        },
+        "basin_name": {
+          "description": "River basin name, e.g., Kien Giang - Nhat Le",
+          "title": "Basin Name",
+          "type": "string"
+        },
+        "latitude": {
+          "maximum": 90.0,
+          "minimum": -90.0,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180.0,
+          "minimum": -180.0,
+          "title": "Longitude",
+          "type": "number"
+        },
+        "datum_m": {
+          "default": 0.0,
+          "description": "Vertical reference datum offset in meters (e.g., Hon Dau datum)",
+          "title": "Datum M",
+          "type": "number"
+        },
+        "alarm_level_1_m": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alarm Level 1 M"
+        },
+        "alarm_level_2_m": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alarm Level 2 M"
+        },
+        "alarm_level_3_m": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Alarm Level 3 M"
+        }
+      },
+      "required": [
+        "station_id",
+        "station_name",
+        "basin_name",
+        "latitude",
+        "longitude"
+      ],
+      "title": "HydroStationMetadata",
+      "type": "object"
+    },
+    "RainGaugeObservation": {
+      "description": "Time-stamped rainfall telemetry from an automatic rain gauge (AWS).",
+      "properties": {
+        "station_id": {
+          "title": "Station Id",
+          "type": "string"
+        },
+        "timestamp_utc": {
+          "format": "date-time",
+          "title": "Timestamp Utc",
+          "type": "string"
+        },
+        "rainfall_mm_1h": {
+          "maximum": 500.0,
+          "minimum": 0.0,
+          "title": "Rainfall Mm 1H",
+          "type": "number"
+        },
+        "rainfall_mm_24h": {
+          "maximum": 2000.0,
+          "minimum": 0.0,
+          "title": "Rainfall Mm 24H",
+          "type": "number"
+        },
+        "quality_flag": {
+          "default": "good",
+          "enum": [
+            "good",
+            "suspect",
+            "missing"
+          ],
+          "title": "Quality Flag",
+          "type": "string"
+        }
+      },
+      "required": [
+        "station_id",
+        "timestamp_utc",
+        "rainfall_mm_1h",
+        "rainfall_mm_24h"
+      ],
+      "title": "RainGaugeObservation",
+      "type": "object"
+    },
+    "RiverGaugeObservation": {
+      "description": "Time-stamped river stage and optional discharge telemetry.",
+      "properties": {
+        "station_id": {
+          "title": "Station Id",
+          "type": "string"
+        },
+        "timestamp_utc": {
+          "format": "date-time",
+          "title": "Timestamp Utc",
+          "type": "string"
+        },
+        "water_level_m": {
+          "description": "Stage height relative to station datum",
+          "maximum": 50.0,
+          "minimum": -5.0,
+          "title": "Water Level M",
+          "type": "number"
+        },
+        "discharge_m3s": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "River discharge in m^3/s if rated",
+          "title": "Discharge M3S"
+        },
+        "quality_flag": {
+          "default": "good",
+          "enum": [
+            "good",
+            "suspect",
+            "missing"
+          ],
+          "title": "Quality Flag",
+          "type": "string"
+        }
+      },
+      "required": [
+        "station_id",
+        "timestamp_utc",
+        "water_level_m"
+      ],
+      "title": "RiverGaugeObservation",
+      "type": "object"
+    }
+  },
+  "description": "Full telemetry bundle required for closed-loop Digital Twin assimilation.\n\nWithout live hydrological observations calibrating a hydraulic model, satellite-only\nmapping remains a Geospatial Digital Shadow (one-way observational update).",
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "aoi_name": {
+      "title": "Aoi Name",
+      "type": "string"
+    },
+    "window_start_utc": {
+      "format": "date-time",
+      "title": "Window Start Utc",
+      "type": "string"
+    },
+    "window_end_utc": {
+      "format": "date-time",
+      "title": "Window End Utc",
+      "type": "string"
+    },
+    "satellite_extent_km2": {
+      "minimum": 0.0,
+      "title": "Satellite Extent Km2",
+      "type": "number"
+    },
+    "satellite_sensor_mode": {
+      "enum": [
+        "sar_only",
+        "optical_only",
+        "sar_optical_fusion"
+      ],
+      "title": "Satellite Sensor Mode",
+      "type": "string"
+    },
+    "stations": {
+      "items": {
+        "$ref": "#/$defs/HydroStationMetadata"
+      },
+      "minItems": 1,
+      "title": "Stations",
+      "type": "array"
+    },
+    "rain_observations": {
+      "items": {
+        "$ref": "#/$defs/RainGaugeObservation"
+      },
+      "title": "Rain Observations",
+      "type": "array"
+    },
+    "river_observations": {
+      "items": {
+        "$ref": "#/$defs/RiverGaugeObservation"
+      },
+      "title": "River Observations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "aoi_name",
+    "window_start_utc",
+    "window_end_utc",
+    "satellite_extent_km2",
+    "satellite_sensor_mode",
+    "stations"
+  ],
+  "title": "AssimilationPayload",
+  "type": "object"
+}
