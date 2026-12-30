@@ -36,9 +36,9 @@ htmlcov/
 # Jupyter
 .ipynb_checkpoints/
 
-# Large data, rasters, checkpoints (keep repo lightweight)
-data/
-checkpoints/
+# Large data, rasters, checkpoints (keep repo lightweight; anchor root dirs so src/vietflood/data is tracked)
+/data/
+/checkpoints/
 *.tif
 *.tiff
 *.jp2
