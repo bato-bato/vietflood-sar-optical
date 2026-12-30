@@ -1,0 +1,367 @@
+{
+  "models": {
+    "optical_unet_resnet18": {
+      "modality": "optical",
+      "encoder_name": "resnet18",
+      "params": 14337617,
+      "best_epoch": 22,
+      "best_val_water_iou": 0.8136,
+      "latency_ms_512": 20.76,
+      "device": "cuda"
+    },
+    "sar_unet_resnet18": {
+      "modality": "sar",
+      "encoder_name": "resnet18",
+      "params": 14328209,
+      "best_epoch": 16,
+      "best_val_water_iou": 0.6562,
+      "latency_ms_512": 20.28,
+      "device": "cuda"
+    },
+    "fusion_unet_resnet18": {
+      "modality": "fusion",
+      "encoder_name": "resnet18",
+      "params": 14351329,
+      "best_epoch": 27,
+      "best_val_water_iou": 0.7947,
+      "latency_ms_512": 32.16,
+      "device": "cuda"
+    }
+  },
+  "coverages": [
+    0.0,
+    0.3,
+    0.6,
+    0.9
+  ],
+  "splits": {
+    "test": {
+      "optical_unet_resnet18": {
+        "0%": {
+          "water_iou": 0.8357,
+          "f1": 0.9105,
+          "precision": 0.9119,
+          "recall": 0.9091,
+          "overall_accuracy": 0.978,
+          "tp": 2286418,
+          "fp": 220785,
+          "fn": 228590,
+          "tn": 17708166,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "30%": {
+          "water_iou": 0.3095,
+          "f1": 0.4727,
+          "precision": 0.3355,
+          "recall": 0.7992,
+          "overall_accuracy": 0.7806,
+          "tp": 2010050,
+          "fp": 3980277,
+          "fn": 504958,
+          "tn": 13948674,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "60%": {
+          "water_iou": 0.179,
+          "f1": 0.3037,
+          "precision": 0.1861,
+          "recall": 0.825,
+          "overall_accuracy": 0.5346,
+          "tp": 2074788,
+          "fp": 9073840,
+          "fn": 440220,
+          "tn": 8855111,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "90%": {
+          "water_iou": 0.1322,
+          "f1": 0.2335,
+          "precision": 0.1333,
+          "recall": 0.9391,
+          "overall_accuracy": 0.2414,
+          "tp": 2361772,
+          "fp": 15356114,
+          "fn": 153236,
+          "tn": 2572837,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        }
+      },
+      "sar_unet_resnet18": {
+        "0%": {
+          "water_iou": 0.6697,
+          "f1": 0.8022,
+          "precision": 0.8133,
+          "recall": 0.7913,
+          "overall_accuracy": 0.952,
+          "tp": 1990248,
+          "fp": 456993,
+          "fn": 524760,
+          "tn": 17471958,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "30%": {
+          "water_iou": 0.6697,
+          "f1": 0.8022,
+          "precision": 0.8133,
+          "recall": 0.7913,
+          "overall_accuracy": 0.952,
+          "tp": 1990248,
+          "fp": 456993,
+          "fn": 524760,
+          "tn": 17471958,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "60%": {
+          "water_iou": 0.6697,
+          "f1": 0.8022,
+          "precision": 0.8133,
+          "recall": 0.7913,
+          "overall_accuracy": 0.952,
+          "tp": 1990248,
+          "fp": 456993,
+          "fn": 524760,
+          "tn": 17471958,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "90%": {
+          "water_iou": 0.6697,
+          "f1": 0.8022,
+          "precision": 0.8133,
+          "recall": 0.7913,
+          "overall_accuracy": 0.952,
+          "tp": 1990248,
+          "fp": 456993,
+          "fn": 524760,
+          "tn": 17471958,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        }
+      },
+      "fusion_unet_resnet18": {
+        "0%": {
+          "water_iou": 0.8144,
+          "f1": 0.8977,
+          "precision": 0.8774,
+          "recall": 0.919,
+          "overall_accuracy": 0.9742,
+          "tp": 2311277,
+          "fp": 322967,
+          "fn": 203731,
+          "tn": 17605984,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "30%": {
+          "water_iou": 0.8032,
+          "f1": 0.8908,
+          "precision": 0.8749,
+          "recall": 0.9074,
+          "overall_accuracy": 0.9726,
+          "tp": 2282030,
+          "fp": 326242,
+          "fn": 232978,
+          "tn": 17602709,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "60%": {
+          "water_iou": 0.7877,
+          "f1": 0.8812,
+          "precision": 0.8707,
+          "recall": 0.8921,
+          "overall_accuracy": 0.9704,
+          "tp": 2243528,
+          "fp": 333179,
+          "fn": 271480,
+          "tn": 17595772,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        },
+        "90%": {
+          "water_iou": 0.7642,
+          "f1": 0.8663,
+          "precision": 0.8611,
+          "recall": 0.8717,
+          "overall_accuracy": 0.9669,
+          "tp": 2192276,
+          "fp": 353666,
+          "fn": 322732,
+          "tn": 17575285,
+          "valid_pixels": 20443959,
+          "ignored_pixels": 3149001
+        }
+      }
+    },
+    "bolivia": {
+      "optical_unet_resnet18": {
+        "0%": {
+          "water_iou": 0.7945,
+          "f1": 0.8855,
+          "precision": 0.9011,
+          "recall": 0.8704,
+          "overall_accuracy": 0.964,
+          "tp": 393333,
+          "fp": 43190,
+          "fn": 58568,
+          "tn": 2329343,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "30%": {
+          "water_iou": 0.3211,
+          "f1": 0.4861,
+          "precision": 0.3739,
+          "recall": 0.6946,
+          "overall_accuracy": 0.765,
+          "tp": 313889,
+          "fp": 525656,
+          "fn": 138012,
+          "tn": 1846877,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "60%": {
+          "water_iou": 0.2029,
+          "f1": 0.3374,
+          "precision": 0.2179,
+          "recall": 0.747,
+          "overall_accuracy": 0.5305,
+          "tp": 337579,
+          "fp": 1211844,
+          "fn": 114322,
+          "tn": 1160689,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "90%": {
+          "water_iou": 0.1664,
+          "f1": 0.2853,
+          "precision": 0.1691,
+          "recall": 0.9123,
+          "overall_accuracy": 0.2686,
+          "tp": 412260,
+          "fp": 2026272,
+          "fn": 39641,
+          "tn": 346261,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        }
+      },
+      "sar_unet_resnet18": {
+        "0%": {
+          "water_iou": 0.7169,
+          "f1": 0.8351,
+          "precision": 0.8731,
+          "recall": 0.8004,
+          "overall_accuracy": 0.9494,
+          "tp": 361688,
+          "fp": 52586,
+          "fn": 90213,
+          "tn": 2319947,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "30%": {
+          "water_iou": 0.7169,
+          "f1": 0.8351,
+          "precision": 0.8731,
+          "recall": 0.8004,
+          "overall_accuracy": 0.9494,
+          "tp": 361688,
+          "fp": 52586,
+          "fn": 90213,
+          "tn": 2319947,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "60%": {
+          "water_iou": 0.7169,
+          "f1": 0.8351,
+          "precision": 0.8731,
+          "recall": 0.8004,
+          "overall_accuracy": 0.9494,
+          "tp": 361688,
+          "fp": 52586,
+          "fn": 90213,
+          "tn": 2319947,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "90%": {
+          "water_iou": 0.7169,
+          "f1": 0.8351,
+          "precision": 0.8731,
+          "recall": 0.8004,
+          "overall_accuracy": 0.9494,
+          "tp": 361688,
+          "fp": 52586,
+          "fn": 90213,
+          "tn": 2319947,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        }
+      },
+      "fusion_unet_resnet18": {
+        "0%": {
+          "water_iou": 0.7882,
+          "f1": 0.8816,
+          "precision": 0.8347,
+          "recall": 0.934,
+          "overall_accuracy": 0.9598,
+          "tp": 422074,
+          "fp": 83577,
+          "fn": 29827,
+          "tn": 2288956,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "30%": {
+          "water_iou": 0.7777,
+          "f1": 0.875,
+          "precision": 0.8274,
+          "recall": 0.9283,
+          "overall_accuracy": 0.9575,
+          "tp": 419519,
+          "fp": 87519,
+          "fn": 32382,
+          "tn": 2285014,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "60%": {
+          "water_iou": 0.7743,
+          "f1": 0.8728,
+          "precision": 0.8249,
+          "recall": 0.9266,
+          "overall_accuracy": 0.9568,
+          "tp": 418720,
+          "fp": 88868,
+          "fn": 33181,
+          "tn": 2283665,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        },
+        "90%": {
+          "water_iou": 0.7663,
+          "f1": 0.8677,
+          "precision": 0.8224,
+          "recall": 0.9183,
+          "overall_accuracy": 0.9552,
+          "tp": 414971,
+          "fp": 89637,
+          "fn": 36930,
+          "tn": 2282896,
+          "valid_pixels": 2824434,
+          "ignored_pixels": 1107726
+        }
+      }
+    }
+  }
+}
