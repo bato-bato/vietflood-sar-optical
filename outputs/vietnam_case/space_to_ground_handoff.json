@@ -1,0 +1,50 @@
+{
+  "pre_flood": {
+    "schema_version": "1.0.0",
+    "scene_id": "pre_flood_S2A_MSIL2A_20200902T031541_R118_T48QXE_20200919T142952",
+    "satellite_id": "VINSPACE-3U-EDGE-SIM",
+    "acquisition_time_utc": "2020-09-02T03:18:00Z",
+    "aoi_bbox_wgs84": [
+      106.73,
+      17.19,
+      106.87,
+      17.32
+    ],
+    "predicted_cloud_fraction": 0.041,
+    "onboard_decision": "downlink_priority",
+    "optical_downlinked": true,
+    "edge_model_precision": "int8"
+  },
+  "peak_flood": {
+    "schema_version": "1.0.0",
+    "scene_id": "peak_flood_S2B_MSIL2A_20201017T031729_R118_T48QXE_20201027T140316",
+    "satellite_id": "VINSPACE-3U-EDGE-SIM",
+    "acquisition_time_utc": "2020-10-17T03:18:00Z",
+    "aoi_bbox_wgs84": [
+      106.73,
+      17.19,
+      106.87,
+      17.32
+    ],
+    "predicted_cloud_fraction": 1.0,
+    "onboard_decision": "discard_cloudy",
+    "optical_downlinked": false,
+    "edge_model_precision": "int8"
+  },
+  "post_flood": {
+    "schema_version": "1.0.0",
+    "scene_id": "post_flood_S2A_MSIL2A_20201121T032041_R118_T48QXE_20201123T122547",
+    "satellite_id": "VINSPACE-3U-EDGE-SIM",
+    "acquisition_time_utc": "2020-11-21T03:18:00Z",
+    "aoi_bbox_wgs84": [
+      106.73,
+      17.19,
+      106.87,
+      17.32
+    ],
+    "predicted_cloud_fraction": 0.9978,
+    "onboard_decision": "discard_cloudy",
+    "optical_downlinked": false,
+    "edge_model_precision": "int8"
+  }
+}
