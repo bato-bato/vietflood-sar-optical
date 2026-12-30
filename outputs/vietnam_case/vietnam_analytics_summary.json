@@ -1,0 +1,72 @@
+{
+  "aoi_name": "quang_binh_oct2020_flood",
+  "inland_area_km2": 183.88,
+  "coastal_ocean_excluded_km2": 34.66,
+  "routing_used": {
+    "pre_flood": "sar_optical_fusion",
+    "peak_flood": "sar_priority_fallback",
+    "post_flood": "sar_priority_fallback"
+  },
+  "postprocessing_stats": {
+    "pre_flood": {
+      "raw_inland_water_px": 309550,
+      "slope_shadow_removed_px": 816,
+      "speckle_removed_px": 2517,
+      "final_inland_water_px": 306217
+    },
+    "peak_flood": {
+      "raw_inland_water_px": 908649,
+      "slope_shadow_removed_px": 1564,
+      "speckle_removed_px": 3849,
+      "final_inland_water_px": 903236
+    },
+    "post_flood": {
+      "raw_inland_water_px": 710491,
+      "slope_shadow_removed_px": 1649,
+      "speckle_removed_px": 3860,
+      "final_inland_water_px": 704982
+    },
+    "pre_flood_sar_consistent": {
+      "raw_inland_water_px": 601739,
+      "slope_shadow_removed_px": 1536,
+      "speckle_removed_px": 4143,
+      "final_inland_water_px": 596060
+    }
+  },
+  "areas_km2": {
+    "permanent_water_km2": 59.606,
+    "peak_total_water_km2": 90.324,
+    "peak_new_flood_km2": 32.538,
+    "post_total_water_km2": 70.498,
+    "post_residual_flood_km2": 12.495,
+    "receded_flood_km2": 20.519
+  },
+  "cross_sensor_areas_km2": {
+    "permanent_water_km2": 30.622,
+    "peak_total_water_km2": 90.324,
+    "peak_new_flood_km2": 59.952,
+    "post_total_water_km2": 70.498,
+    "post_residual_flood_km2": 40.139,
+    "receded_flood_km2": 21.204
+  },
+  "pre_flood_sar_vs_fusion_discrepancy_km2": 29.284,
+  "peak_model_comparison_under_typhoon_cloud": {
+    "optical_only_inland_water_km2": 182.826,
+    "sar_priority_fallback_inland_water_km2": 90.324,
+    "fusion_on_cloudy_peak_inland_water_km2": 181.485
+  },
+  "osm_impact": {
+    "total_roads_km": 811.21,
+    "impacted_roads_km": 129.48,
+    "impacted_roads_pct": 15.96,
+    "impacted_roads_by_group_km": {
+      "local_rural": 108.67,
+      "major_arterial": 8.36,
+      "secondary_tertiary": 12.44
+    },
+    "total_osm_buildings": 45,
+    "impacted_osm_buildings": 4,
+    "total_osm_residential_zones": 2,
+    "impacted_osm_residential_zones": 2
+  }
+}
