@@ -172,6 +172,7 @@ def _mosaic_items_band(
     asset_key: str,
     grid: TargetGrid,
     resampling: Resampling = Resampling.bilinear,
+    treat_zero_as_nodata: bool = True,
 ) -> np.ndarray:
     """Warp one or more STAC items for a single band and composite valid pixels onto grid."""
     mosaic = np.full((grid.height, grid.width), np.nan, dtype=np.float32)
@@ -179,11 +180,30 @@ def _mosaic_items_band(
         if asset_key not in item.assets:
             continue
         arr = _warp_asset_to_grid(item.assets[asset_key].href, grid, resampling=resampling)
-        fill_mask = np.isnan(mosaic) & np.isfinite(arr) & (arr != 0.0)
+        if treat_zero_as_nodata:
+            fill_mask = np.isnan(mosaic) & np.isfinite(arr) & (arr != 0.0)
+        else:
+            fill_mask = np.isnan(mosaic) & np.isfinite(arr)
         mosaic[fill_mask] = arr[fill_mask]
         if not np.any(np.isnan(mosaic)):
             break
     return mosaic
+
+
+def _scale_s2_l2a_band(band: np.ndarray, items: list[Any]) -> np.ndarray:
+    """Scale Planetary Computer Sentinel-2 L2A DN to [0, 1], accounting for PB 04.00+ -1000 offset."""
+    has_pb4_offset = False
+    for it in items:
+        pb = it.properties.get("s2:processing_baseline")
+        if pb is not None:
+            try:
+                if float(str(pb)) >= 4.0:
+                    has_pb4_offset = True
+                    break
+            except ValueError:
+                pass
+    scaled = (band - 1000.0) / 10000.0 if has_pb4_offset else band / 10000.0
+    return np.clip(scaled, 0.0, 1.0)
 
 
 def _write_geotiff(path: Path, data: np.ndarray, grid: TargetGrid, band_names: list[str]) -> Path:
@@ -301,7 +321,9 @@ def ingest_vietnam_flood_event(
         dem_items = list(catalog.search(collections=["cop-dem-glo-30"], bbox=list(bbox_wgs84)).items())
         if not dem_items:
             raise RuntimeError("No Copernicus DEM GLO-30 item found for Vietnam AOI")
-        dem_arr = _mosaic_items_band(dem_items, "data", grid, resampling=Resampling.bilinear)
+        dem_arr = _mosaic_items_band(
+            dem_items, "data", grid, resampling=Resampling.bilinear, treat_zero_as_nodata=False
+        )
         slope_arr = compute_slope_degrees(dem_arr, resolution_m=resolution_m)
         _write_geotiff(dem_path, dem_arr, grid, ["elevation_m_dsm"])
         _write_geotiff(slope_path, slope_arr, grid, ["slope_deg"])
@@ -330,8 +352,7 @@ def ingest_vietnam_flood_event(
             s2_bands = []
             for asset_key in S2_PC_ASSETS:
                 band = _mosaic_items_band(s2_items, asset_key, grid, resampling=Resampling.bilinear)
-                # Planetary Computer S2 L2A reflectance scaled by 10000
-                band_ref = np.clip(band / 10000.0, 0.0, 1.0)
+                band_ref = _scale_s2_l2a_band(band, s2_items)
                 s2_bands.append(band_ref)
             s2_stack = np.stack(s2_bands, axis=0)
             _write_geotiff(s2_path, s2_stack, grid, S2_PC_ASSETS)
@@ -350,10 +371,11 @@ def ingest_vietnam_flood_event(
             else:
                 aoi_cloud_pct = 100.0
 
+        actual_orbit = str(s1_items[0].properties.get("sat:orbit_state", "unknown"))
         periods_meta[period] = {
             "window": window,
             "s1_date": s1_date,
-            "s1_orbit_state": "ascending",
+            "s1_orbit_state": actual_orbit,
             "s1_item_ids": [it.id for it in s1_items],
             "s1_valid_coverage_pct": s1_valid_pct,
             "s1_path": str(s1_path),
