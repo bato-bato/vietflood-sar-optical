@@ -29,13 +29,15 @@ dependencies = [
     "pyarrow>=16.0",
     "pystac-client>=0.8",
     "planetary-computer>=1.0",
+    # Note: torch/torchvision are pulled transitively by segmentation-models-pytorch & timm;
+    # install from the desired PyTorch CUDA/CPU wheel index first if GPU acceleration is needed.
     "segmentation-models-pytorch>=0.3.4",
     "timm>=1.0",
 ]
 
 [project.optional-dependencies]
 dashboard = [
-    "streamlit>=1.38",
+    "streamlit>=1.50",
     "folium>=0.17",
     "streamlit-folium>=0.22",
     "plotly>=5.22",
