@@ -130,7 +130,8 @@ def main() -> None:
         show_perm = st.checkbox("Pre-Flood SAR Water / Paddies (Sep 24)", value=True)
         show_peak_new = st.checkbox("Peak Newly Flooded Extent (Oct 18)", value=True)
         show_post_res = st.checkbox("Post-Flood Residual (Nov 23)", value=False)
-        show_roads = st.checkbox("Inundated OSM Roads (129.5 km)", value=True)
+        impacted_km = vn_summary["osm_impact"]["impacted_roads_km"]
+        show_roads = st.checkbox(f"Inundated OSM Roads ({impacted_km:.1f} km)", value=True)
 
         st.divider()
         st.subheader("Space-to-Ground Handoff Policy")
@@ -202,14 +203,14 @@ def main() -> None:
                 height=265,
                 margin=dict(l=20, r=20, t=20, b=20),
             )
-            st.plotly_chart(fig_ts, use_container_width=True)
+            st.plotly_chart(fig_ts, width="stretch")
 
             st.subheader("Impacted OSM Roads by Class (Peak New Flood)")
             by_grp = osm["impacted_roads_by_group_km"]
             df_roads = pd.DataFrame(
                 [{"Road Group": k, "Flooded Length (km)": v} for k, v in sorted(by_grp.items())]
             )
-            st.dataframe(df_roads, use_container_width=True, hide_index=True)
+            st.dataframe(df_roads, width="stretch", hide_index=True)
 
             st.warning(
                 f"**Cross-Modality Bias Guard:** Pre-flood clear-sky Fusion maps "
@@ -220,7 +221,7 @@ def main() -> None:
 
         st.subheader("Multi-Sensor Temporal Comparison (Sentinel-2 Optical vs Sentinel-1 SAR)")
         if (FIG_DIR / "vn_temporal_flood_map.png").exists():
-            st.image(str(FIG_DIR / "vn_temporal_flood_map.png"), use_container_width=True)
+            st.image(str(FIG_DIR / "vn_temporal_flood_map.png"), width="stretch")
 
     # ---------------- TAB 2: CLOUD OCCLUSION BENCHMARK ----------------
     with tab2:
@@ -275,7 +276,7 @@ def main() -> None:
             yaxis_range=[0.0, 0.95],
             height=430,
         )
-        st.plotly_chart(fig_occ, use_container_width=True)
+        st.plotly_chart(fig_occ, width="stretch")
 
         rows = []
         for name in ("fusion_unet_resnet18", "sar_unet_resnet18", "optical_unet_resnet18"):
@@ -295,11 +296,11 @@ def main() -> None:
                     "Retention (90%/0%)": f"{100.0 * iou90 / max(iou0, 1e-6):.1f}%",
                 }
             )
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
 
         if (FIG_DIR / "bolivia_predictions.png").exists():
             st.subheader("OOD Bolivia Visual Comparison (0% vs 90% Cloud Occlusion)")
-            st.image(str(FIG_DIR / "bolivia_predictions.png"), use_container_width=True)
+            st.image(str(FIG_DIR / "bolivia_predictions.png"), width="stretch")
 
     # ---------------- TAB 3: DOMAIN SHIFT & ERROR ANALYSIS ----------------
     with tab3:
@@ -320,9 +321,9 @@ def main() -> None:
                         "Wasserstein (dB)": st_in["wasserstein_db"],
                     }
                 )
-        st.dataframe(pd.DataFrame(ds_rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(ds_rows), width="stretch", hide_index=True)
         if (FIG_DIR / "domain_shift_s1_audit.png").exists():
-            st.image(str(FIG_DIR / "domain_shift_s1_audit.png"), use_container_width=True)
+            st.image(str(FIG_DIR / "domain_shift_s1_audit.png"), width="stretch")
 
         st.divider()
         st.subheader("Quang Binh Real-World Error Taxonomy (4 Failure Modes)")
@@ -349,9 +350,9 @@ def main() -> None:
                 "Mitigation": em["saturated_typhoon_cloud_ood_collapse"]["mitigation"],
             },
         ]
-        st.dataframe(pd.DataFrame(err_rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(err_rows), width="stretch", hide_index=True)
         if (FIG_DIR / "vn_error_analysis_panels.png").exists():
-            st.image(str(FIG_DIR / "vn_error_analysis_panels.png"), use_container_width=True)
+            st.image(str(FIG_DIR / "vn_error_analysis_panels.png"), width="stretch")
 
     # ---------------- TAB 4: DIGITAL TWIN ROADMAP & SCHEMAS ----------------
     with tab4:
