@@ -28,7 +28,7 @@
 | Sen1Floods11 Mekong | `post_flood` | `VH` | -15.59 | -16.96 | -1.37 | -24.84 | 0.1389 | 2.15 |
 
 ### Engineering Interpretation & Coastal Confounder Audit
-- **Coastal ocean confounder:** `41.8%` of the raw bounding box covers the East Sea (`DEM <= 1 m`), which pulls the unmasked scene-wide VV median down to `-14.29 dB` (an apparent `-4.46 dB` shift). Once coastal ocean pixels are excluded (`DEM > 1 m`), inland pre-flood VV median is `-10.99 dB` (only `-1.16 dB` from `Sen1Floods11` All, and VH shift is `< 0.5 dB`). This demonstrates why naive scene-wide histogram matching on coastal AOIs must always mask open sea first.
+- **Coastal ocean & low-elevation confounder:** `41.8%` of the raw bounding box has `DEM <= 1 m` (East Sea coastal ocean plus low-lying deltaic lowlands), which pulls the unmasked scene-wide VV median down to `-14.29 dB` (an apparent `-4.46 dB` shift). Once masked to elevated inland terrain (`DEM > 1 m`), pre-flood VV median is `-10.99 dB` (only `-1.16 dB` from `Sen1Floods11` All, and VH shift is `< 0.5 dB`). This demonstrates why naive scene-wide histogram matching on coastal AOIs must always mask open sea first.
 - **Physical flood signal in lower tail:** Between `pre_flood` (`2020-09-24`) and `peak_flood` (`2020-10-18`), inland `p05` backscatter drops sharply on both `VV` and `VH` due to widespread specular reflection from floodwater over the Kien Giang floodplain, before recovering in `post_flood` (`2020-11-23`).
 - **GEE 1:1 path:** When GEE authentication is configured (`src/vietflood/ingestion/gee_client.py`), `COPERNICUS/S1_GRD` reproduces the exact `sigma0` dB pipeline of `Sen1Floods11`.
 

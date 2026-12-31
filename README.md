@@ -49,9 +49,9 @@ Because Sen1Floods11 hand labels exclude cloudy pixels (`-1`), fair under-cloud 
 
 | Model / Baseline | Params | Latency (512px GPU) | 0% Cloud IoU | 30% Cloud IoU | 60% Cloud IoU | 90% Cloud IoU | 90% F1 | Retention (90%/0%) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `optical_ndwi` (Rule Baseline) | — | — | 0.8157 | 0.4533 | 0.2999 | 0.2297 | 0.3736 | 28.2% |
+| `optical_ndwi` (Rule Baseline) | — | — | 0.8157 | 0.4727 | 0.3296 | 0.2297 | 0.3736 | 28.2% |
 | `sar_otsu` (Rule Baseline) | — | — | 0.6014 | 0.6014 | 0.6014 | 0.6014 | 0.7511 | 100.0% |
-| `rule_cloud_fusion` (Rule Baseline) | — | — | 0.7027 | 0.6317 | 0.5912 | 0.5569 | 0.7154 | 79.3% |
+| `rule_cloud_fusion` (Rule Baseline) | — | — | 0.7027 | 0.6546 | 0.6062 | 0.5569 | 0.7154 | 79.3% |
 | `optical_unet_resnet18` | 14.34M | 20.76 ms | 0.7945 | 0.3211 | 0.2029 | 0.1664 | 0.2853 | **20.9%** |
 | `sar_unet_resnet18` | 14.33M | 20.28 ms | 0.7169 | 0.7169 | 0.7169 | 0.7169 | 0.8351 | **100.0%** |
 | **`fusion_unet_resnet18` (Gated Fusion)** | **14.35M** | **32.16 ms** | **0.7882** | **0.7777** | **0.7743** | **0.7663** | **0.8677** | **97.2%** |
@@ -63,9 +63,9 @@ On the **Sen1Floods11 Test Split (`n = 90`)**, `fusion_unet_resnet18` achieves *
 ---
 
 ### 3. Real Vietnam Case Study — Quang Binh Historic Flood, Oct 2020 ([Issue #5](reports/issue5_domain_shift_audit.md), [Issue #6](reports/issue6_vietnam_analytics.md), [Issue #7](reports/issue7_error_analysis.md))
-- **AOI:** Le Thuy – Kien Giang floodplain (`1503×1454` at 10 m, `EPSG:32648`, **`183.88 km²`** inland terrain after excluding `34.66 km²` of connected East Sea ocean).
+- **AOI:** Le Thuy – Kien Giang floodplain (`1503×1454` at 10 m, `EPSG:32648`, **`183.88 km²`** inland terrain after excluding `34.66 km²` / `15.9%` of connected East Sea ocean).
 - **SAR Domain Shift Audit (`Planetary Computer RTC γ⁰ dB` vs. `Sen1Floods11 GEE GRD σ⁰ dB`):**
-  - Unmasked coastal bounding boxes appear shifted by `-4.46 dB` due to `41.7%` open sea. Once masked to inland terrain (`DEM > 1 m`), pre-flood VV aligns within **`-1.16 dB`** (`KS = 0.1605`) and peak-flood Oct 18 aligns within **`-0.06 dB`** (`p05` plunges from `-18.34 dB → -20.24 dB`).
+  - Unmasked coastal bounding boxes appear shifted by `-4.46 dB` due to `41.8%` of pixels lying at `DEM <= 1 m` (East Sea coastal ocean plus low-lying deltaic lowlands). Once masked to elevated inland terrain (`DEM > 1 m`), pre-flood VV aligns within **`-1.16 dB`** (`KS = 0.1605`) and peak-flood Oct 18 aligns within **`-0.06 dB`** (`p05` plunges from `-18.34 dB → -20.24 dB`).
 - **Multi-Temporal Flood Extent & OSM Infrastructure Impact (Same-Sensor SAR-Consistent Baseline):**
   - **Pre-flood SAR Baseline (`2020-09-24`):** `59.61 km²` (vs. clear-sky Fusion `30.62 km²` → explicitly isolates **`29.28 km²`** of smooth irrigated rice-paddy radar ambiguity).
   - **Peak Flood (`2020-10-18`, 100% Optical Typhoon Cloud):** **`90.32 km²`** total inland water (**`32.54 km²`** newly inundated extent; `20.52 km²` receded by `2020-11-23`).
@@ -87,33 +87,35 @@ All lightweight summary outputs (`outputs/vietnam_case/*.geojson`, `*.parquet`, 
 
 ```bash
 uv venv .venv --python 3.12
-uv pip install --python .venv/Scripts/python.exe -e ".[dev,dashboard]"
-.venv/Scripts/streamlit run app/dashboard.py
+uv pip install --python .venv -e ".[dev,dashboard]"
+uv run streamlit run app/dashboard.py
 ```
+
+*(On Windows PowerShell without `uv run`, invoke `.venv/Scripts/streamlit run app/dashboard.py`; on Linux/macOS, `.venv/bin/streamlit run app/dashboard.py`.)*
 
 ### Reproduce Full Training, Evaluation & Vietnam Pipeline
 ```bash
-# Install PyTorch CUDA (adjust cu126 as needed for your GPU)
-uv pip install --python .venv/Scripts/python.exe torch torchvision --index-url https://download.pytorch.org/whl/cu126
-uv pip install --python .venv/Scripts/python.exe -e ".[dev,dashboard]"
+# Install PyTorch CUDA (adjust cu126 or cpu index as needed for your hardware)
+uv pip install --python .venv torch torchvision --index-url https://download.pytorch.org/whl/cu126
+uv pip install --python .venv -e ".[dev,dashboard]"
 
 # 1. Download & audit Sen1Floods11 (446 chips, public GCS — no auth needed)
-.venv/Scripts/python scripts/download_sen1floods11.py
-.venv/Scripts/python scripts/audit_sen1floods11.py
+uv run python scripts/download_sen1floods11.py
+uv run python scripts/audit_sen1floods11.py
 
 # 2. Rule-based baselines + 0%-90% Synthetic Cloud Occlusion
-.venv/Scripts/python scripts/eval_baselines.py
+uv run python scripts/eval_baselines.py
 
 # 3. Train Optical, SAR, and Gated Fusion U-Nets + benchmark
-.venv/Scripts/python scripts/train_all_models.py
-.venv/Scripts/python scripts/eval_models.py
+uv run python scripts/train_all_models.py
+uv run python scripts/eval_models.py
 
 # 4. Ingest Oct 2020 Quang Binh Sentinel-1/2 + Domain Shift Audit + OSM Impact + Error Analysis
-.venv/Scripts/python scripts/run_vietnam_ingestion.py
-.venv/Scripts/python scripts/run_vietnam_analytics.py
-.venv/Scripts/python scripts/run_error_analysis.py
+uv run python scripts/run_vietnam_ingestion.py
+uv run python scripts/run_vietnam_analytics.py
+uv run python scripts/run_error_analysis.py
 
 # 5. Run full test & lint suite
-.venv/Scripts/ruff check .
-.venv/Scripts/pytest -v
+uv run ruff check .
+uv run pytest -v
 ```
