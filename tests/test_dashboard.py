@@ -32,6 +32,19 @@ def test_required_portfolio_artifacts_exist() -> None:
             json.loads(path.read_text(encoding="utf-8"))
 
 
+def test_docs_and_reports_consistency() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    b3 = json.loads((ROOT / "reports" / "issue3_baselines.json").read_text(encoding="utf-8"))
+    for method in ("optical_ndwi", "sar_otsu", "rule_cloud_fusion"):
+        for cov in ("0%", "30%", "60%", "90%"):
+            iou_str = f"{b3['splits']['bolivia'][method][cov]['water_iou']:.4f}"
+            assert iou_str in readme, f"README missing {method} {cov} Bolivia IoU {iou_str}"
+
+    issue6_md = (ROOT / "reports" / "issue6_vietnam_analytics.md").read_text(encoding="utf-8")
+    assert "\text{km}" not in issue6_md
+    assert r"\text{km}^2" in issue6_md
+
+
 def test_streamlit_dashboard_renders_without_exceptions() -> None:
     at = AppTest.from_file(str(ROOT / "app" / "dashboard.py"), default_timeout=30)
     at.run()
