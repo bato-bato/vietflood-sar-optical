@@ -74,7 +74,7 @@ def compute_mndwi(s2_6band: np.ndarray) -> np.ndarray:
 
 
 def predict_ndwi(s2_6band: np.ndarray, threshold: float = 0.0) -> np.ndarray:
-    """Predict water from NDWI > threshold (with bright-cloud reflectance rejection)."""
+    """Predict water from NDWI > threshold."""
     ndwi = compute_ndwi(s2_6band)
     return (ndwi > threshold).astype(np.uint8)
 
