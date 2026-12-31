@@ -208,7 +208,7 @@ def plot_bolivia_visual_examples(
             axes[row, c].axis("off")
 
     fig.suptitle(f"OOD Bolivia Example ({best_chip.chip_id}): Clear Sky (0%) vs Heavy Cloud Occlusion (90%)", fontsize=12)
-    fig.tight_layout()
+    fig.tight_layout(h_pad=1.6)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
