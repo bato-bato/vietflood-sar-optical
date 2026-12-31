@@ -11,8 +11,8 @@ project:
 sen1floods11:
   gcs_base_url: https://storage.googleapis.com/sen1floods11/v1.1
   invalid_label_value: -1
-  # Sentinel-2 6-band subset used by optical & fusion models (1-based GDAL band indices):
-  # B02 (Blue)=2, B03 (Green)=3, B04 (Red)=4, B08 (NIR)=8, B11 (SWIR1)=12, B12 (SWIR2)=13
+  # Sentinel-2 6-band subset used by optical & fusion models (0-based NumPy indices into 13-band S2Hand;
+  # corresponding 1-based GDAL bands: B02=2, B03=3, B04=4, B08=8, B11=12, B12=13)
   s2_selected_band_indices: [1, 2, 3, 7, 11, 12]
   s2_selected_band_names: [B02, B03, B04, B08, B11, B12]
   s1_band_names: [VV, VH]

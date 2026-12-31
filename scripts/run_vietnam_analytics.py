@@ -49,7 +49,10 @@ def _plot_temporal_map(
     ocean_mask: np.ndarray,
     areas_km2: dict[str, float],
     out_path: Path,
+    periods_meta: dict[str, Any] | None = None,
 ) -> None:
+    from matplotlib.patches import Patch
+
     fig, axes = plt.subplots(2, 3, figsize=(15, 9.2), dpi=150)
 
     def rgb_stretch(s2: np.ndarray) -> np.ndarray:
@@ -57,25 +60,42 @@ def _plot_temporal_map(
         rgb = np.nan_to_num(rgb, nan=0.0)
         return np.clip(rgb * 2.8, 0.0, 1.0)
 
+    def _pmeta(period: str, key: str, default: str) -> str:
+        if periods_meta and period in periods_meta and key in periods_meta[period]:
+            return str(periods_meta[period][key])
+        return default
+
+    pre_s2_d = _pmeta("pre_flood", "s2_date", "2020-09-02")
+    peak_s2_d = _pmeta("peak_flood", "s2_date", "2020-10-17")
+    post_s2_d = _pmeta("post_flood", "s2_date", "2020-11-21")
+    pre_s1_d = _pmeta("pre_flood", "s1_date", "2020-09-24")
+    peak_s1_d = _pmeta("peak_flood", "s1_date", "2020-10-18")
+    peak_cld = _pmeta("peak_flood", "s2_aoi_bright_cloud_pct", "100.0")
+    post_cld = _pmeta("post_flood", "s2_aoi_bright_cloud_pct", "99.8")
+
     # Row 1: Optical RGB (showing typhoon clouds on peak/post)
     for col, (p, title) in enumerate(
         (
-            ("pre_flood", "Pre-Flood S2 RGB (2020-09-02, Clear)"),
-            ("peak_flood", "Peak-Flood S2 RGB (2020-10-17, 100% Cloud)"),
-            ("post_flood", "Post-Flood S2 RGB (2020-11-21, 99.8% Cloud)"),
+            ("pre_flood", f"Pre-Flood S2 RGB ({pre_s2_d}, Clear)"),
+            ("peak_flood", f"Peak-Flood S2 RGB ({peak_s2_d}, {peak_cld}% Cloud)"),
+            ("post_flood", f"Post-Flood S2 RGB ({post_s2_d}, {post_cld}% Cloud)"),
         )
     ):
         axes[0, col].imshow(rgb_stretch(s2_by_period[p]))
         axes[0, col].set_title(title, fontsize=10)
-        axes[0, col].axis("off")
+        axes[0, col].set_xticks([])
+        axes[0, col].set_yticks([])
+        for spine in axes[0, col].spines.values():
+            spine.set_edgecolor("#cccccc")
+            spine.set_linewidth(0.8)
 
     # Row 2: SAR VV (pre, peak) and Temporal Change Map
     axes[1, 0].imshow(np.clip(np.nan_to_num(s1_by_period["pre_flood"][0], nan=-25), -24, -2), cmap="gray")
-    axes[1, 0].set_title("Pre-Flood SAR VV (2020-09-24)", fontsize=10)
+    axes[1, 0].set_title(f"Pre-Flood SAR VV ({pre_s1_d})", fontsize=10)
     axes[1, 0].axis("off")
 
     axes[1, 1].imshow(np.clip(np.nan_to_num(s1_by_period["peak_flood"][0], nan=-25), -24, -2), cmap="gray")
-    axes[1, 1].set_title("Peak-Flood SAR VV (2020-10-18, Cloud-Penetrating)", fontsize=10)
+    axes[1, 1].set_title(f"Peak-Flood SAR VV ({peak_s1_d}, Cloud-Penetrating)", fontsize=10)
     axes[1, 1].axis("off")
 
     # Composite temporal flood visualization
@@ -92,6 +112,13 @@ def _plot_temporal_map(
         f"New Peak: {areas_km2['peak_new_flood_km2']:.1f} km² | Residual: {areas_km2['post_residual_flood_km2']:.1f} km²",
         fontsize=9.5,
     )
+    legend_handles = [
+        Patch(facecolor=(0.06, 0.14, 0.26), label="East Sea (Masked)"),
+        Patch(facecolor=(0.10, 0.45, 0.85), label="Pre-Flood SAR Water/Paddies"),
+        Patch(facecolor=(0.95, 0.28, 0.18), label="Peak New Flood (Receded)"),
+        Patch(facecolor=(0.98, 0.78, 0.15), label="Post-Flood Residual"),
+    ]
+    axes[1, 2].legend(handles=legend_handles, loc="lower left", fontsize=7.5, framealpha=0.88)
     axes[1, 2].axis("off")
 
     fig.suptitle("Quang Binh Historic Flood (Oct 2020) — Multi-Temporal SAR–Optical Digital Shadow", fontsize=12.5)
@@ -267,29 +294,35 @@ def main() -> None:
         ocean_mask,
         areas_km2,
         reports_dir / "figures" / "vn_temporal_flood_map.png",
+        periods_meta=meta["periods"],
     )
+
+    pre_s1_d = meta["periods"]["pre_flood"]["s1_date"]
+    pre_s2_d = meta["periods"]["pre_flood"]["s2_date"]
+    peak_s1_d = meta["periods"]["peak_flood"]["s1_date"]
+    post_s1_d = meta["periods"]["post_flood"]["s1_date"]
 
     # Write Issue #6 Markdown report
     md_lines = [
         "# Issue #6 — Multi-Temporal Inundation Analytics & OSM Infrastructure Impact (Quang Binh, Oct 2020)",
         "",
         f"- **AOI:** `{cfg.vietnam_case.name}` (`{inland_area_km2:.2f} km²` inland terrain; `{summary['coastal_ocean_excluded_km2']:.2f} km²` connected East Sea ocean excluded).",
-        "- **Explicit Non-goal:** Reports **surface inundation extent ($\text{km}^2$)** only — no flood depth is estimated from 30 m Copernicus DSM.",
+        r"- **Explicit Non-goal:** Reports **surface inundation extent ($\text{km}^2$)** only — no flood depth is estimated from 30 m Copernicus DSM.",
         "",
         "## 1. Multi-Temporal Inundation Extent Decomposition (Same-Sensor SAR-Consistent Baseline)",
         "",
         "| Layer | Date / Window | Method | Area (km²) | % of Inland AOI |",
         "| --- | --- | --- | ---: | ---: |",
-        f"| Clear-Sky Pre-Flood Open Water (`Fusion` reference) | `2020-09-02 / 09-24` | `sar_optical_fusion` | {cross_sensor_areas_km2['permanent_water_km2']:.2f} | {100.0 * cross_sensor_areas_km2['permanent_water_km2'] / inland_area_km2:.2f}% |",
-        f"| Pre-Flood SAR Baseline (incl. wet rice paddies) | `2020-09-24` | `sar_consistent` | {areas_km2['permanent_water_km2']:.2f} | {100.0 * areas_km2['permanent_water_km2'] / inland_area_km2:.2f}% |",
-        f"| Peak Total Inland Water (`peak_flood`) | `2020-10-18` | `sar_priority_fallback` | {areas_km2['peak_total_water_km2']:.2f} | {100.0 * areas_km2['peak_total_water_km2'] / inland_area_km2:.2f}% |",
-        f"| **Peak Newly Flooded Extent (`peak_SAR - pre_SAR`)** | **`2020-10-18`** | **`sar_consistent_delta`** | **{areas_km2['peak_new_flood_km2']:.2f}** | **{100.0 * areas_km2['peak_new_flood_km2'] / inland_area_km2:.2f}%** |",
-        f"| Post-Flood Residual Extent (`post_SAR - pre_SAR`) | `2020-11-23` | `sar_consistent_delta` | {areas_km2['post_residual_flood_km2']:.2f} | {100.0 * areas_km2['post_residual_flood_km2'] / inland_area_km2:.2f}% |",
-        f"| Receded Area (`peak_new - post`) | `Oct 18 -> Nov 23` | `sar_consistent_delta` | {areas_km2['receded_flood_km2']:.2f} | {100.0 * areas_km2['receded_flood_km2'] / inland_area_km2:.2f}% |",
+        f"| Clear-Sky Pre-Flood Open Water (`Fusion` reference) | `{pre_s2_d} / {pre_s1_d[5:]}` | `sar_optical_fusion` | {cross_sensor_areas_km2['permanent_water_km2']:.2f} | {100.0 * cross_sensor_areas_km2['permanent_water_km2'] / inland_area_km2:.2f}% |",
+        f"| Pre-Flood SAR Baseline (incl. wet rice paddies) | `{pre_s1_d}` | `sar_consistent` | {areas_km2['permanent_water_km2']:.2f} | {100.0 * areas_km2['permanent_water_km2'] / inland_area_km2:.2f}% |",
+        f"| Peak Total Inland Water (`peak_flood`) | `{peak_s1_d}` | `sar_priority_fallback` | {areas_km2['peak_total_water_km2']:.2f} | {100.0 * areas_km2['peak_total_water_km2'] / inland_area_km2:.2f}% |",
+        f"| **Peak Newly Flooded Extent (`peak_SAR - pre_SAR`)** | **`{peak_s1_d}`** | **`sar_consistent_delta`** | **{areas_km2['peak_new_flood_km2']:.2f}** | **{100.0 * areas_km2['peak_new_flood_km2'] / inland_area_km2:.2f}%** |",
+        f"| Post-Flood Residual Extent (`post_SAR - pre_SAR`) | `{post_s1_d}` | `sar_consistent_delta` | {areas_km2['post_residual_flood_km2']:.2f} | {100.0 * areas_km2['post_residual_flood_km2'] / inland_area_km2:.2f}% |",
+        f"| Receded Area (`peak_new - post`) | `{peak_s1_d} -> {post_s1_d}` | `sar_consistent_delta` | {areas_km2['receded_flood_km2']:.2f} | {100.0 * areas_km2['receded_flood_km2'] / inland_area_km2:.2f}% |",
         "",
         f"> **Cross-Modality Bias Guard:** Comparing `pre_flood` Fusion (`{cross_sensor_areas_km2['permanent_water_km2']:.2f} km²`) directly against `peak_flood` SAR (`{areas_km2['peak_total_water_km2']:.2f} km²`) would inflate new flood extent to `{cross_sensor_areas_km2['peak_new_flood_km2']:.2f} km²` because `{paddy_sar_discrepancy_km2:.2f} km²` of smooth irrigated rice paddies already exhibit low SAR backscatter pre-flood. Using a **same-sensor SAR-consistent pre-flood baseline** isolates genuine flood expansion (`{areas_km2['peak_new_flood_km2']:.2f} km²`).",
         "",
-        "## 2. Real-World Typhoon Cloud Comparison (`2020-10-18` Peak Flood, 100% Optical Cloud)",
+        f"## 2. Real-World Typhoon Cloud Comparison (`{peak_s1_d}` Peak Flood, 100% Optical Cloud)",
         f"- `Optical-only U-Net`: **{peak_model_comparison['optical_only_inland_water_km2']:.2f} km²** (catastrophic false positive under 100% saturated typhoon clouds)",
         f"- `SAR+Optical Gated Fusion U-Net` (fed 100% real typhoon clouds directly): **{peak_model_comparison['fusion_on_cloudy_peak_inland_water_km2']:.2f} km²** (real saturated typhoon clouds exceed synthetic training cloud brightness -> confirms why explicit onboard cloud screening + SAR fallback routing is essential in production!)",
         f"- `SAR-Priority Fallback U-Net` (routed via Space-to-Ground Handoff JSON): **{peak_model_comparison['sar_priority_fallback_inland_water_km2']:.2f} km²** (cleanly delineates the Kien Giang flood basin)",
