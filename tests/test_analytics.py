@@ -25,6 +25,16 @@ def test_coastal_ocean_mask_keeps_inland_lowlands() -> None:
     assert ocean[:, 15:].all()
     assert not ocean[5:10, 2:7].any()
 
+    # Configurable multi-edge coast support (e.g. Mekong Delta south/west coasts)
+    dem_sw = np.full((20, 20), 5.0, dtype=np.float32)
+    dem_sw[16:, :] = 0.0
+    ocean_s = build_coastal_ocean_mask(dem_sw, sea_level_m=0.5, coast_edges=("south",))
+    assert ocean_s[16:, :].all()
+    assert not ocean_s[:16, :].any()
+
+    with pytest.raises(ValueError, match="Invalid coast_edges"):
+        build_coastal_ocean_mask(dem, coast_edges=("invalid_edge",))
+
 
 def test_postprocess_removes_steep_slope_shadow_and_speckle() -> None:
     probs = np.zeros((40, 40), dtype=np.float32)
