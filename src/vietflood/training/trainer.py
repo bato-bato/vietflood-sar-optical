@@ -81,7 +81,10 @@ def ensure_preprocessed_disk_cache(chips: list[ChipPaths], cache_dir: Path) -> N
         if np.any(s1_all_nan):
             lbl = lbl.copy()
             lbl[s1_all_nan] = -1
-        np.savez(out, s1=s1, s2=s2, label=lbl.astype(np.int8))
+        tmp = cache_dir / f"{chip.chip_id}.tmp.npz"
+        with tmp.open("wb") as f:
+            np.savez(f, s1=s1, s2=s2, label=lbl.astype(np.int8))
+        tmp.replace(out)
 
 
 class DiskCachedSen1Floods11Dataset(Dataset):
@@ -103,8 +106,18 @@ class DiskCachedSen1Floods11Dataset(Dataset):
         self.augment = augment
         self.cloud_aug_prob = cloud_aug_prob
         self.optical_dropout_prob = optical_dropout_prob
-        self.rng = np.random.default_rng(seed)
+        self.seed = seed
+        self._rng: np.random.Generator | None = None
+        self._rng_worker_id: int | None = None
         ensure_preprocessed_disk_cache(chips, self.cache_dir)
+
+    def _get_rng(self) -> np.random.Generator:
+        worker = torch.utils.data.get_worker_info()
+        wid = -1 if worker is None else worker.id
+        if self._rng is None or self._rng_worker_id != wid:
+            self._rng_worker_id = wid
+            self._rng = np.random.default_rng(self.seed + max(wid, 0) * 1009)
+        return self._rng
 
     def __len__(self) -> int:
         return len(self.chips)
@@ -115,21 +128,22 @@ class DiskCachedSen1Floods11Dataset(Dataset):
         h, w = lbl.shape
         if h <= size and w <= size:
             return s1, s2, lbl
+        rng = self._get_rng()
         # Bias 60% of crops toward water pixels when available to counter class imbalance
-        if self.rng.random() < 0.60:
+        if rng.random() < 0.60:
             ys, xs = np.where(lbl == 1)
             if ys.size > 0:
-                pick = int(self.rng.integers(0, ys.size))
+                pick = int(rng.integers(0, ys.size))
                 cy, cx = int(ys[pick]), int(xs[pick])
-                y0 = int(np.clip(cy - size // 2 + int(self.rng.integers(-size // 4, size // 4 + 1)), 0, h - size))
-                x0 = int(np.clip(cx - size // 2 + int(self.rng.integers(-size // 4, size // 4 + 1)), 0, w - size))
+                y0 = int(np.clip(cy - size // 2 + int(rng.integers(-size // 4, size // 4 + 1)), 0, h - size))
+                x0 = int(np.clip(cx - size // 2 + int(rng.integers(-size // 4, size // 4 + 1)), 0, w - size))
                 return (
                     s1[:, y0 : y0 + size, x0 : x0 + size].copy(),
                     s2[:, y0 : y0 + size, x0 : x0 + size].copy(),
                     lbl[y0 : y0 + size, x0 : x0 + size].copy(),
                 )
-        y0 = int(self.rng.integers(0, h - size + 1))
-        x0 = int(self.rng.integers(0, w - size + 1))
+        y0 = int(rng.integers(0, h - size + 1))
+        x0 = int(rng.integers(0, w - size + 1))
         return (
             s1[:, y0 : y0 + size, x0 : x0 + size].copy(),
             s2[:, y0 : y0 + size, x0 : x0 + size].copy(),
@@ -147,28 +161,29 @@ class DiskCachedSen1Floods11Dataset(Dataset):
             s1, s2, lbl = self._random_crop(s1, s2, lbl, self.crop_size)
 
         if self.augment:
-            if self.rng.random() < 0.5:
+            rng = self._get_rng()
+            if rng.random() < 0.5:
                 s1 = np.flip(s1, axis=2).copy()
                 s2 = np.flip(s2, axis=2).copy()
                 lbl = np.flip(lbl, axis=1).copy()
-            if self.rng.random() < 0.5:
+            if rng.random() < 0.5:
                 s1 = np.flip(s1, axis=1).copy()
                 s2 = np.flip(s2, axis=1).copy()
                 lbl = np.flip(lbl, axis=0).copy()
-            k = int(self.rng.integers(0, 4))
+            k = int(rng.integers(0, 4))
             if k > 0:
                 s1 = np.rot90(s1, k=k, axes=(1, 2)).copy()
                 s2 = np.rot90(s2, k=k, axes=(1, 2)).copy()
                 lbl = np.rot90(lbl, k=k, axes=(0, 1)).copy()
 
-            if self.optical_dropout_prob > 0.0 and self.rng.random() < self.optical_dropout_prob:
+            if self.optical_dropout_prob > 0.0 and rng.random() < self.optical_dropout_prob:
                 s2, _ = apply_synthetic_cloud_occlusion(
-                    s2, coverage=1.0, seed=int(self.rng.integers(0, 1_000_000))
+                    s2, coverage=1.0, seed=int(rng.integers(0, 1_000_000))
                 )
-            elif self.cloud_aug_prob > 0.0 and self.rng.random() < self.cloud_aug_prob:
-                cov = float(self.rng.uniform(0.20, 0.95))
+            elif self.cloud_aug_prob > 0.0 and rng.random() < self.cloud_aug_prob:
+                cov = float(rng.uniform(0.20, 0.95))
                 s2, _ = apply_synthetic_cloud_occlusion(
-                    s2, coverage=cov, seed=int(self.rng.integers(0, 1_000_000))
+                    s2, coverage=cov, seed=int(rng.integers(0, 1_000_000))
                 )
 
         return {
