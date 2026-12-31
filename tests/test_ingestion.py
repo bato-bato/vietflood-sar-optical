@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 import pytest
@@ -24,6 +24,8 @@ from vietflood.ingestion.handoff import (
     save_handoff_packets,
 )
 from vietflood.ingestion.planetary_computer import (
+    _mosaic_items_band,
+    _scale_s2_l2a_band,
     build_target_grid,
     compute_slope_degrees,
     linear_gamma0_to_db,
@@ -53,6 +55,32 @@ def test_linear_gamma0_to_db_and_slope() -> None:
     assert np.isclose(slope[5, 5], 45.0, atol=0.5)
 
 
+def test_mosaic_preserves_zero_elevation_when_disabled() -> None:
+    grid = build_target_grid((106.73, 17.19, 106.731, 17.191), metric_crs="EPSG:32648", resolution_m=10.0)
+    dem_tile = np.zeros((grid.height, grid.width), dtype=np.float32)
+    dem_tile[:, : grid.width // 2] = 5.0
+
+    mock_asset = MagicMock(href="fake://dem.tif")
+    mock_item = MagicMock(assets={"data": mock_asset})
+
+    with patch("vietflood.ingestion.planetary_computer._warp_asset_to_grid", return_value=dem_tile):
+        dem_preserved = _mosaic_items_band([mock_item], "data", grid, treat_zero_as_nodata=False)
+        dem_masked = _mosaic_items_band([mock_item], "data", grid, treat_zero_as_nodata=True)
+
+    assert np.isfinite(dem_preserved).all()
+    assert (dem_preserved[:, grid.width // 2 :] == 0.0).all()
+    assert np.isnan(dem_masked[:, grid.width // 2 :]).all()
+
+
+def test_scale_s2_l2a_band_handles_processing_baseline_offset() -> None:
+    raw_dn = np.array([[2000.0, 5000.0]], dtype=np.float32)
+    item_pb2 = MagicMock(properties={"s2:processing_baseline": "02.14"})
+    item_pb4 = MagicMock(properties={"s2:processing_baseline": "04.00"})
+
+    assert np.allclose(_scale_s2_l2a_band(raw_dn, [item_pb2]), [[0.2, 0.5]])
+    assert np.allclose(_scale_s2_l2a_band(raw_dn, [item_pb4]), [[0.1, 0.4]])
+
+
 def test_gee_spec_and_mocked_builder() -> None:
     s1_spec = build_gee_s1_grd_spec((106.64, 17.17, 106.88, 17.39), "2020-10-15", "2020-10-25")
     s2_spec = build_gee_s2_sr_spec((106.64, 17.17, 106.88, 17.39), "2020-10-15", "2020-10-25")
@@ -79,6 +107,9 @@ def test_domain_shift_and_calibration() -> None:
     cal = calibrate_rtc_to_reference_db(shifted, float(np.median(ref)), float(q75 - q25))
     cal_stats = compute_domain_shift_stats(ref, cal)
     assert abs(cal_stats["median_shift_db"]) < 0.1
+
+    with pytest.raises(ValueError, match="empty finite array"):
+        compute_domain_shift_stats(ref, np.array([np.nan], dtype=np.float32))
 
 
 def test_handoff_generation_and_roundtrip(tmp_path: Path) -> None:
