@@ -131,6 +131,8 @@ def plot_error_analysis_panels(
     error_masks: dict[str, np.ndarray],
     out_path: Path,
     patch_size: int = 256,
+    peak_new_flood: np.ndarray | None = None,
+    steep_shadow_mask: np.ndarray | None = None,
 ) -> Path:
     """Plot 4x4 side-by-side annotated failure-mode crops from the real Quang Binh flood."""
     fig, axes = plt.subplots(4, 4, figsize=(15, 14), dpi=150)
@@ -143,18 +145,31 @@ def plot_error_analysis_panels(
     def vv_crop(s1: np.ndarray, y0: int, x0: int) -> np.ndarray:
         return np.clip(np.nan_to_num(s1[0, y0 : y0 + patch_size, x0 : x0 + patch_size], nan=-25), -24, -2)
 
+    paddy_col3_title = (
+        "Mitigated Peak New Flood\n(SAR-Consistent Delta)"
+        if peak_new_flood is not None
+        else "Clean Peak SAR Mask\n(Total Inland Water)"
+    )
+    shadow_hotspot_mask = (
+        steep_shadow_mask
+        if (steep_shadow_mask is not None and np.any(steep_shadow_mask > 0))
+        else error_masks["steep_shadow_and_speckle"]
+    )
+
     rows = [
         (
             "1. Irrigated Rice-Paddy\nSAR Ambiguity (Pre-Flood)",
             error_masks["paddy_ambiguity"],
+            error_masks["paddy_ambiguity"],
             "Pre-Flood S2 RGB (Clear)",
             "Peak SAR VV (dB)",
             "Pre-Flood SAR Ambiguity\n(Yellow=SAR-only Paddy)",
-            "Mitigated Peak New Flood\n(SAR-Consistent Clean)",
+            paddy_col3_title,
             "paddy",
         ),
         (
             "2. Urban Double-Bounce\n(Riverside Settlements)",
+            error_masks["urban_double_bounce"],
             error_masks["urban_double_bounce"],
             "Pre-Flood S2 RGB (Villages)",
             "Peak SAR VV (Bright=Buildings)",
@@ -164,6 +179,7 @@ def plot_error_analysis_panels(
         ),
         (
             "3. Terrain Slope Shadow &\nSAR Speckle Removal",
+            shadow_hotspot_mask,
             error_masks["steep_shadow_and_speckle"],
             "Pre-Flood S2 RGB (Terrain)",
             "Peak SAR VV (dB)",
@@ -174,6 +190,7 @@ def plot_error_analysis_panels(
         (
             "4. Saturated Typhoon Cloud\nOOD Collapse (Oct 17-18)",
             error_masks["typhoon_cloud_fp"],
+            error_masks["typhoon_cloud_fp"],
             "Peak S2 RGB (100% Cloud)",
             "Peak SAR VV (Cloud-Free)",
             "Raw Fusion on 100% Cloud\n(False Flood Over Dry Land)",
@@ -182,12 +199,13 @@ def plot_error_analysis_panels(
         ),
     ]
 
-    for r_idx, (row_label, ind_mask, t0, t1, t2, t3, mode) in enumerate(rows):
-        y0, x0 = find_top_window(ind_mask, patch_size=patch_size)
+    for r_idx, (row_label, hotspot_mask, ind_mask, t0, t1, t2, t3, mode) in enumerate(rows):
+        y0, x0 = find_top_window(hotspot_mask, patch_size=patch_size)
         p_raw = peak_sar_raw[y0 : y0 + patch_size, x0 : x0 + patch_size]
         p_cln = peak_sar_clean[y0 : y0 + patch_size, x0 : x0 + patch_size]
         p_fus = peak_fusion_cloudy[y0 : y0 + patch_size, x0 : x0 + patch_size]
         p_err = ind_mask[y0 : y0 + patch_size, x0 : x0 + patch_size]
+        crop_h, crop_w = p_cln.shape
 
         img0 = rgb_crop(peak_s2 if mode == "cloud" else pre_s2, y0, x0)
         axes[r_idx, 0].imshow(img0)
@@ -198,20 +216,25 @@ def plot_error_analysis_panels(
         axes[r_idx, 1].set_title(t1, fontsize=9)
 
         if mode == "paddy":
-            vis2 = np.zeros((patch_size, patch_size, 3), dtype=np.float32)
+            vis2 = np.zeros((crop_h, crop_w, 3), dtype=np.float32)
             vis2[p_cln > 0] = [0.15, 0.45, 0.85]
             vis2[p_err > 0] = [0.98, 0.80, 0.15]
             axes[r_idx, 2].imshow(vis2)
-            axes[r_idx, 3].imshow(p_cln, cmap="Blues", vmin=0, vmax=1)
+            p_paddy_out = (
+                peak_new_flood[y0 : y0 + patch_size, x0 : x0 + patch_size]
+                if peak_new_flood is not None
+                else p_cln
+            )
+            axes[r_idx, 3].imshow(p_paddy_out, cmap="Blues", vmin=0, vmax=1)
         elif mode == "urban":
-            vis2 = np.zeros((patch_size, patch_size, 3), dtype=np.float32)
+            vis2 = np.zeros((crop_h, crop_w, 3), dtype=np.float32)
             vis2[p_cln > 0] = [0.15, 0.45, 0.85]
             vis2[p_err > 0] = [0.95, 0.22, 0.18]
             axes[r_idx, 2].imshow(vis2)
             axes[r_idx, 3].imshow(p_cln, cmap="Blues", vmin=0, vmax=1)
         elif mode == "shadow":
             axes[r_idx, 2].imshow(p_raw, cmap="Blues", vmin=0, vmax=1)
-            vis3 = np.zeros((patch_size, patch_size, 3), dtype=np.float32)
+            vis3 = np.zeros((crop_h, crop_w, 3), dtype=np.float32)
             vis3[p_cln > 0] = [0.15, 0.45, 0.85]
             vis3[p_err > 0] = [0.95, 0.22, 0.18]
             axes[r_idx, 3].imshow(vis3)

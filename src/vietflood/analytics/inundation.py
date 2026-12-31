@@ -77,19 +77,36 @@ def predict_tiled_probabilities(
     return np.clip(probs_full, 0.0, 1.0).astype(np.float32)
 
 
-def build_coastal_ocean_mask(dem_m: np.ndarray, sea_level_m: float = 0.5) -> np.ndarray:
-    """Identify open coastal ocean pixels connected to the eastern/northern/southern raster sea boundary.
+def build_coastal_ocean_mask(
+    dem_m: np.ndarray,
+    sea_level_m: float = 0.5,
+    coast_edges: tuple[str, ...] = ("east",),
+) -> np.ndarray:
+    """Identify open coastal ocean pixels connected to specified raster sea boundary edge(s).
 
     Uses 4-connected component labeling seeded from low-elevation (`DEM <= sea_level_m`)
-    border pixels so inland low-lying river floodplains are NOT accidentally masked out.
+    pixels touching `coast_edges` (any subset of `"north"`, `"south"`, `"east"`, `"west"`)
+    so disconnected inland low-lying river floodplains are NOT accidentally masked out.
     """
+    valid_edges = {"north", "south", "east", "west"}
+    invalid = set(coast_edges) - valid_edges
+    if invalid:
+        raise ValueError(f"Invalid coast_edges {invalid}; expected subset of {sorted(valid_edges)}")
+
     low = (~np.isfinite(dem_m)) | (dem_m <= sea_level_m)
     labeled, num = label(low)
     if num == 0:
         return np.zeros(dem_m.shape, dtype=bool)
 
-    # For Quang Binh, the East Sea occupies the eastern boundary (rightmost column)
-    border_labels = set(np.unique(labeled[:, -1]))
+    border_labels: set[int] = set()
+    if "east" in coast_edges:
+        border_labels.update(int(x) for x in np.unique(labeled[:, -1]))
+    if "west" in coast_edges:
+        border_labels.update(int(x) for x in np.unique(labeled[:, 0]))
+    if "north" in coast_edges:
+        border_labels.update(int(x) for x in np.unique(labeled[0, :]))
+    if "south" in coast_edges:
+        border_labels.update(int(x) for x in np.unique(labeled[-1, :]))
     border_labels.discard(0)
     if not border_labels:
         return np.zeros(dem_m.shape, dtype=bool)
