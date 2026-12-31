@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib.pyplot as plt
+import numpy as np
 
 from vietflood.config import load_config
 from vietflood.data.sen1floods11 import (
@@ -32,11 +33,21 @@ def _chip_seed(chip_id: str, coverage: float, base_seed: int) -> int:
     return int(hashlib.sha256(key).hexdigest()[:8], 16)
 
 
+def _mask_s1_nan_pixels(s1_raw: np.ndarray, lbl: np.ndarray) -> np.ndarray:
+    """Align valid-pixel mask with DL evaluation by marking all-NaN SAR pixels as invalid (-1)."""
+    s1_all_nan = ~np.isfinite(s1_raw).any(axis=0)
+    if np.any(s1_all_nan):
+        lbl = lbl.copy()
+        lbl[s1_all_nan] = -1
+    return lbl
+
+
 def tune_thresholds_on_valid(valid_chips: list[ChipPaths]) -> dict[str, float]:
     """Grid-search SAR VV/VH and optical NDWI/MNDWI thresholds strictly on validation split."""
     cached = []
     for chip in valid_chips:
         s1_raw, s2_raw, lbl = read_chip_raw(chip)
+        lbl = _mask_s1_nan_pixels(s1_raw, lbl)
         s2_6 = normalize_s2_reflectance(s2_raw)
         cached.append((s1_raw, s2_6, lbl))
 
@@ -93,6 +104,7 @@ def evaluate_baselines_on_split(
         meters = {m: BinarySegmentationMeter() for m in methods}
         for chip in chips:
             s1_raw, s2_raw, lbl = read_chip_raw(chip)
+            lbl = _mask_s1_nan_pixels(s1_raw, lbl)
             s2_6 = normalize_s2_reflectance(s2_raw)
             s2_occ, _ = apply_synthetic_cloud_occlusion(
                 s2_6, coverage=cov, seed=_chip_seed(chip.chip_id, cov, base_seed)
