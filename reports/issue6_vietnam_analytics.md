@@ -1,7 +1,7 @@
 # Issue #6 — Multi-Temporal Inundation Analytics & OSM Infrastructure Impact (Quang Binh, Oct 2020)
 
 - **AOI:** `quang_binh_oct2020_flood` (`183.88 km²` inland terrain; `34.66 km²` connected East Sea ocean excluded).
-- **Explicit Non-goal:** Reports **surface inundation extent ($	ext{km}^2$)** only — no flood depth is estimated from 30 m Copernicus DSM.
+- **Explicit Non-goal:** Reports **surface inundation extent ($\text{km}^2$)** only — no flood depth is estimated from 30 m Copernicus DSM.
 
 ## 1. Multi-Temporal Inundation Extent Decomposition (Same-Sensor SAR-Consistent Baseline)
 
