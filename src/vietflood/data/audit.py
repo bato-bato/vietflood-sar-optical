@@ -18,6 +18,7 @@ import numpy as np
 
 from vietflood.data.sen1floods11 import (
     S2_ALL_BAND_NAMES,
+    S2_SCALE_FACTOR,
     S2_SELECTED_INDICES,
     ChipPaths,
     load_split_chips,
@@ -68,6 +69,10 @@ def audit_chips(
     s1_land: dict[str, list[np.ndarray]] = {"VV": [], "VH": []}
     s1_nan_counts = {"VV": 0, "VH": 0}
     s1_total_counts = {"VV": 0, "VH": 0}
+    s1_water_nan_counts = {"VV": 0, "VH": 0}
+    s1_water_total_counts = {"VV": 0, "VH": 0}
+    s1_land_nan_counts = {"VV": 0, "VH": 0}
+    s1_land_total_counts = {"VV": 0, "VH": 0}
 
     s2_samples: dict[str, list[np.ndarray]] = {b: [] for b in S2_ALL_BAND_NAMES}
     s2_nan_counts: dict[str, int] = {b: 0 for b in S2_ALL_BAND_NAMES}
@@ -102,10 +107,18 @@ def audit_chips(
 
             # Subsample pixels spatially for exact-quantile estimation within low RAM
             lbl_sub = lbl[::subsample_stride, ::subsample_stride]
+            water_mask_full = lbl == 1
+            land_mask_full = lbl == 0
             for idx, pol in enumerate(("VV", "VH")):
                 band = s1[idx]
+                band_nan = ~np.isfinite(band)
                 s1_total_counts[pol] += int(band.size)
-                s1_nan_counts[pol] += int(np.sum(~np.isfinite(band)))
+                s1_nan_counts[pol] += int(np.sum(band_nan))
+                s1_water_total_counts[pol] += c_water
+                s1_water_nan_counts[pol] += int(np.sum(band_nan & water_mask_full))
+                s1_land_total_counts[pol] += c_land
+                s1_land_nan_counts[pol] += int(np.sum(band_nan & land_mask_full))
+
                 b_sub = band[::subsample_stride, ::subsample_stride]
                 finite = np.isfinite(b_sub)
                 s1_samples[pol].append(b_sub[finite])
@@ -120,7 +133,7 @@ def audit_chips(
                 s2_nan_counts[b_name] += int(np.sum(~np.isfinite(band)))
                 b_sub = band[::subsample_stride, ::subsample_stride]
                 finite = np.isfinite(b_sub)
-                s2_samples[b_name].append(b_sub[finite] / 10000.0)
+                s2_samples[b_name].append(b_sub[finite] / S2_SCALE_FACTOR)
 
         total_px = land_px + water_px + invalid_px
         valid_px = land_px + water_px
@@ -161,8 +174,12 @@ def audit_chips(
         plot_arrays[f"s1_{pol}_land"] = lnd_v
         s1_summary[pol] = {
             "overall": _summarize_sample(all_v, s1_total_counts[pol], s1_nan_counts[pol]),
-            "water_pixels": _summarize_sample(wat_v, max(wat_v.size, 1), 0),
-            "land_pixels": _summarize_sample(lnd_v, max(lnd_v.size, 1), 0),
+            "water_pixels": _summarize_sample(
+                wat_v, s1_water_total_counts[pol], s1_water_nan_counts[pol]
+            ),
+            "land_pixels": _summarize_sample(
+                lnd_v, s1_land_total_counts[pol], s1_land_nan_counts[pol]
+            ),
         }
 
     s2_summary: dict[str, Any] = {}

@@ -230,8 +230,8 @@ def normalize_s2_reflectance(
     invalid = ~np.isfinite(arr)
     if np.any(invalid):
         arr[invalid] = 0.0
-    # Handle either raw DN (~0-10000) or already-scaled reflectance (~0-1)
-    if np.nanmax(arr) > 2.0:
+    # Handle either raw DN (~0-10000) or already-scaled reflectance (~0-1, occasionally >1 on glint)
+    if arr.size > 0 and float(np.max(arr)) > 10.0:
         arr = arr / scale_factor
     return np.clip(arr, 0.0, 1.0).astype(np.float32)
 
@@ -260,7 +260,17 @@ class Sen1Floods11Dataset(Dataset):
         self.chips = chips
         self.augment = augment
         self.cloud_aug_prob = cloud_aug_prob
-        self.rng = np.random.default_rng(seed)
+        self.seed = seed
+        self._rng: np.random.Generator | None = None
+        self._rng_worker_id: int | None = None
+
+    def _get_rng(self) -> np.random.Generator:
+        worker = torch.utils.data.get_worker_info()
+        wid = -1 if worker is None else worker.id
+        if self._rng is None or self._rng_worker_id != wid:
+            self._rng_worker_id = wid
+            self._rng = np.random.default_rng(self.seed + max(wid, 0) * 1009)
+        return self._rng
 
     def __len__(self) -> int:
         return len(self.chips)
@@ -278,27 +288,28 @@ class Sen1Floods11Dataset(Dataset):
             label[s1_all_nan] = -1
 
         if self.augment:
-            if self.rng.random() < 0.5:
+            rng = self._get_rng()
+            if rng.random() < 0.5:
                 s1 = np.flip(s1, axis=2).copy()
                 s2 = np.flip(s2, axis=2).copy()
                 label = np.flip(label, axis=1).copy()
-            if self.rng.random() < 0.5:
+            if rng.random() < 0.5:
                 s1 = np.flip(s1, axis=1).copy()
                 s2 = np.flip(s2, axis=1).copy()
                 label = np.flip(label, axis=0).copy()
-            k = int(self.rng.integers(0, 4))
+            k = int(rng.integers(0, 4))
             if k > 0:
                 s1 = np.rot90(s1, k=k, axes=(1, 2)).copy()
                 s2 = np.rot90(s2, k=k, axes=(1, 2)).copy()
                 label = np.rot90(label, k=k, axes=(0, 1)).copy()
 
             # Synthetic cloud occlusion / optical modality dropout during multimodal training
-            if self.cloud_aug_prob > 0.0 and self.rng.random() < self.cloud_aug_prob:
+            if self.cloud_aug_prob > 0.0 and rng.random() < self.cloud_aug_prob:
                 from vietflood.eval.cloud_occlusion import apply_synthetic_cloud_occlusion
 
-                cov = float(self.rng.uniform(0.25, 1.0))
+                cov = float(rng.uniform(0.25, 1.0))
                 s2, _ = apply_synthetic_cloud_occlusion(
-                    s2, coverage=cov, seed=int(self.rng.integers(0, 1_000_000))
+                    s2, coverage=cov, seed=int(rng.integers(0, 1_000_000))
                 )
 
         return {
