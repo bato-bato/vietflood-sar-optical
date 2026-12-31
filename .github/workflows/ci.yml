@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Create virtual environment and install dependencies (CPU PyTorch)
+        run: |
+          uv venv .venv --python 3.12
+          uv pip install --python .venv torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --python .venv -e ".[dev,dashboard]"
+
+      - name: Run Ruff linter
+        run: uv run ruff check .
+
+      - name: Run Pytest suite (unit + artifact integrity + Streamlit AppTest)
+        run: uv run pytest -v
