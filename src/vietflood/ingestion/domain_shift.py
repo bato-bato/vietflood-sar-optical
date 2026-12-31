@@ -24,6 +24,10 @@ def compute_domain_shift_stats(
     rng = np.random.default_rng(seed)
     r = ref_db[np.isfinite(ref_db)]
     t = target_db[np.isfinite(target_db)]
+    if r.size == 0 or t.size == 0:
+        raise ValueError(
+            f"Cannot compute domain shift stats with empty finite array (ref={r.size}, target={t.size})"
+        )
     if r.size > max_samples:
         r = rng.choice(r, size=max_samples, replace=False)
     if t.size > max_samples:
@@ -212,7 +216,7 @@ def run_domain_shift_audit(
     lines += [
         "",
         "### Engineering Interpretation & Coastal Confounder Audit",
-        f"- **Coastal ocean confounder:** `{100.0 - inland_frac:.1f}%` of the raw bounding box covers the East Sea (`DEM <= 1 m`), which pulls the unmasked scene-wide VV median down to `{full_pre_vv['target_median_db']:.2f} dB` (an apparent `{full_pre_vv['median_shift_db']:+.2f} dB` shift). Once coastal ocean pixels are excluded (`DEM > 1 m`), inland pre-flood VV median is `{inl_pre_vv['target_median_db']:.2f} dB` (only `{inl_pre_vv['median_shift_db']:+.2f} dB` from `Sen1Floods11` All, and VH shift is `< 0.5 dB`). This demonstrates why naive scene-wide histogram matching on coastal AOIs must always mask open sea first.",
+        f"- **Coastal ocean & low-elevation confounder:** `{100.0 - inland_frac:.1f}%` of the raw bounding box has `DEM <= 1 m` (East Sea coastal ocean plus low-lying deltaic lowlands), which pulls the unmasked scene-wide VV median down to `{full_pre_vv['target_median_db']:.2f} dB` (an apparent `{full_pre_vv['median_shift_db']:+.2f} dB` shift). Once masked to elevated inland terrain (`DEM > 1 m`), pre-flood VV median is `{inl_pre_vv['target_median_db']:.2f} dB` (only `{inl_pre_vv['median_shift_db']:+.2f} dB` from `Sen1Floods11` All, and VH shift is `< 0.5 dB`). This demonstrates why naive scene-wide histogram matching on coastal AOIs must always mask open sea first.",
         "- **Physical flood signal in lower tail:** Between `pre_flood` (`2020-09-24`) and `peak_flood` (`2020-10-18`), inland `p05` backscatter drops sharply on both `VV` and `VH` due to widespread specular reflection from floodwater over the Kien Giang floodplain, before recovering in `post_flood` (`2020-11-23`).",
         "- **GEE 1:1 path:** When GEE authentication is configured (`src/vietflood/ingestion/gee_client.py`), `COPERNICUS/S1_GRD` reproduces the exact `sigma0` dB pipeline of `Sen1Floods11`.",
         "",
