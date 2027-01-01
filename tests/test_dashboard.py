@@ -45,6 +45,21 @@ def test_docs_and_reports_consistency() -> None:
     assert r"\text{km}^2" in issue6_md
 
 
+def test_dashboard_requirements_are_lightweight() -> None:
+    req_path = ROOT / "requirements-dashboard.txt"
+    assert req_path.exists()
+    lines = [
+        line.strip().lower()
+        for line in req_path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    joined = "\n".join(lines)
+    for required in ("streamlit", "folium", "streamlit-folium", "plotly", "pandas", "pydantic"):
+        assert required in joined, f"Missing {required} in requirements-dashboard.txt"
+    for heavy in ("torch", "rasterio", "geopandas", "segmentation-models-pytorch"):
+        assert heavy not in joined, f"Heavy dependency {heavy} should not be in requirements-dashboard.txt"
+
+
 def test_streamlit_dashboard_renders_without_exceptions() -> None:
     at = AppTest.from_file(str(ROOT / "app" / "dashboard.py"), default_timeout=30)
     at.run()

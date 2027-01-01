@@ -1,5 +1,9 @@
 # VietFlood SAR–Optical
 
+[![CI](https://github.com/bato-bato/vietflood-sar-optical/actions/workflows/ci.yml/badge.svg)](https://github.com/bato-bato/vietflood-sar-optical/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 **Multimodal SAR–Optical Flood Extent Monitoring Pipeline & Geospatial Digital Shadow for Vietnam (Sentinel-1 / Sentinel-2)**
 
 > Ground-segment counterpart to [`cubesat-onboard-edge-ai`](https://github.com/bato-bato/cubesat-onboard-edge-ai). Built to monitor surface **flood inundation extent** under heavy tropical typhoon clouds in Vietnam with rigorous label auditing (`-1` cloud-masked exclusion), Synthetic Cloud Occlusion benchmarking (`0% → 90%`), Sentinel-1 radiometric domain-shift auditing, OpenStreetMap infrastructure impact analysis, and an out-of-the-box interactive Streamlit Digital Shadow dashboard.
@@ -87,11 +91,11 @@ All lightweight summary outputs (`outputs/vietnam_case/*.geojson`, `*.parquet`, 
 
 ```bash
 uv venv .venv --python 3.12
-uv pip install --python .venv -e ".[dev,dashboard]"
+uv pip install --python .venv -r requirements-dashboard.txt
 uv run streamlit run app/dashboard.py
 ```
 
-*(On Windows PowerShell without `uv run`, invoke `.venv/Scripts/streamlit run app/dashboard.py`; on Linux/macOS, `.venv/bin/streamlit run app/dashboard.py`.)*
+*(Uses `requirements-dashboard.txt` — no PyTorch or GDAL required! Ready for one-click deployment on **Streamlit Community Cloud** by pointing the app entry point to `app/dashboard.py` with `requirements-dashboard.txt`. On Windows PowerShell without `uv run`, invoke `.venv/Scripts/streamlit run app/dashboard.py`; on Linux/macOS, `.venv/bin/streamlit run app/dashboard.py`.)*
 
 ### Reproduce Full Training, Evaluation & Vietnam Pipeline
 ```bash
