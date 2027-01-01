@@ -1,0 +1,8 @@
+# Lightweight runtime dependencies for deploying `app/dashboard.py`
+# (e.g., Streamlit Community Cloud / Hugging Face Spaces) without heavy PyTorch or GDAL binaries.
+streamlit>=1.50
+folium>=0.17
+streamlit-folium>=0.22
+plotly>=5.22
+pandas>=2.2
+pydantic>=2.7

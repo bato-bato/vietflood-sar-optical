@@ -7,6 +7,7 @@ under `outputs/vietnam_case/`, `reports/`, and `schemas/` without requiring raw 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -16,9 +17,13 @@ import plotly.graph_objects as go
 import streamlit as st
 from streamlit_folium import st_folium
 
-from vietflood.schemas import SpaceToGroundHandoff
-
 ROOT = Path(__file__).resolve().parents[1]
+SRC_DIR = ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from vietflood.schemas import SpaceToGroundHandoff  # noqa: E402
+
 OUT_DIR = ROOT / "outputs" / "vietnam_case"
 REPORTS_DIR = ROOT / "reports"
 FIG_DIR = REPORTS_DIR / "figures"
