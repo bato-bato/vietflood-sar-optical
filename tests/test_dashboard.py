@@ -14,6 +14,7 @@ def test_required_portfolio_artifacts_exist() -> None:
     expected = [
         ROOT / "outputs" / "vietnam_case" / "vietnam_analytics_summary.json",
         ROOT / "outputs" / "vietnam_case" / "space_to_ground_handoff.json",
+        ROOT / "outputs" / "vietnam_case" / "hydro_telemetry_sample.json",
         ROOT / "outputs" / "vietnam_case" / "flood_extent_peak_new.geojson",
         ROOT / "outputs" / "vietnam_case" / "flood_extent_peak_new.parquet",
         ROOT / "outputs" / "vietnam_case" / "osm_impacted_roads.geojson",

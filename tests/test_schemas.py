@@ -1,6 +1,7 @@
 """Unit tests for hydrological telemetry assimilation and space-to-ground handoff schemas."""
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -12,6 +13,9 @@ from vietflood.schemas import (
     RainGaugeObservation,
     RiverGaugeObservation,
     SpaceToGroundHandoff,
+    classify_alarm_level,
+    load_assimilation_payload,
+    summarize_assimilation_bundle,
 )
 
 
@@ -103,3 +107,23 @@ def test_space_to_ground_handoff_routing() -> None:
         edge_model_precision="int8",
     )
     assert clear_scene.recommend_ground_mode() == InferenceRoutingMode.SAR_OPTICAL_FUSION
+
+
+def test_packaged_hydro_telemetry_sample_validates_and_summarizes() -> None:
+    sample_path = Path(__file__).resolve().parents[1] / "outputs" / "vietnam_case" / "hydro_telemetry_sample.json"
+    payload = load_assimilation_payload(sample_path)
+    summary = summarize_assimilation_bundle(payload)
+
+    assert summary["station_id"] == "VN-QB-LETHUY"
+    assert summary["peak_water_level_m"] == pytest.approx(4.88)
+    assert summary["exceedance_above_alarm3_m"] == pytest.approx(2.18)
+    assert summary["peak_alarm_status"] == "Above Alarm III"
+    assert summary["peak_rainfall_24h_mm"] >= 300.0
+    assert summary["num_river_observations"] >= 5
+    assert summary["num_rain_observations"] >= 5
+
+    st = payload.stations[0]
+    assert classify_alarm_level(0.8, st) == "Below Alarm I"
+    assert classify_alarm_level(1.5, st) == "Alarm I–II"
+    assert classify_alarm_level(2.4, st) == "Alarm II–III"
+    assert classify_alarm_level(4.88, st) == "Above Alarm III"
