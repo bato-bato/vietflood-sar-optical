@@ -5,6 +5,8 @@ from __future__ import annotations
 import geopandas as gpd
 import numpy as np
 import pytest
+import torch
+import torch.nn as nn
 from rasterio.transform import from_origin
 from shapely.geometry import LineString, Polygon
 
@@ -12,9 +14,47 @@ from vietflood.analytics.inundation import (
     build_coastal_ocean_mask,
     decompose_temporal_flood,
     postprocess_water_mask,
+    predict_tiled_probabilities,
     vectorize_binary_mask,
 )
 from vietflood.analytics.osm_impact import compute_infrastructure_impact
+
+
+class _ConstantLogitModel(nn.Module):
+    def __init__(self, logit_val: float = 2.0) -> None:
+        super().__init__()
+        self.logit_val = logit_val
+
+    def forward(self, s1: torch.Tensor, s2: torch.Tensor) -> torch.Tensor:
+        return torch.full((s1.shape[0], 1, s1.shape[2], s1.shape[3]), self.logit_val, device=s1.device)
+
+
+def test_predict_tiled_probabilities_blending_padding_and_nan_sanitization() -> None:
+    model = _ConstantLogitModel(logit_val=2.0)
+    expected_prob = float(torch.sigmoid(torch.tensor(2.0)).item())
+    device = torch.device("cpu")
+
+    # 1. Larger than tile_size (overlapping sliding windows + raised-cosine blending)
+    s1_large = np.full((2, 90, 100), -14.0, dtype=np.float32)
+    s2_large = np.full((6, 90, 100), 0.2, dtype=np.float32)
+    s1_large[0, 10:15, 20:25] = np.nan
+    s2_large[1, 30:35, 40:45] = np.inf
+    probs_large = predict_tiled_probabilities(
+        model, s1_large, s2_large, device=device, tile_size=64, stride=32  # type: ignore[arg-type]
+    )
+    assert probs_large.shape == (90, 100)
+    assert probs_large.dtype == np.float32
+    assert np.isfinite(probs_large).all()
+    assert np.allclose(probs_large, expected_prob, atol=1e-5)
+
+    # 2. Smaller than tile_size (reflect padding + cropping back to original shape)
+    s1_small = np.full((2, 40, 50), -18.0, dtype=np.float32)
+    s2_small = np.full((6, 40, 50), 0.1, dtype=np.float32)
+    probs_small = predict_tiled_probabilities(
+        model, s1_small, s2_small, device=device, tile_size=64, stride=32  # type: ignore[arg-type]
+    )
+    assert probs_small.shape == (40, 50)
+    assert np.allclose(probs_small, expected_prob, atol=1e-5)
 
 
 def test_coastal_ocean_mask_keeps_inland_lowlands() -> None:
