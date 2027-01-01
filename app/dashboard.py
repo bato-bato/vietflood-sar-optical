@@ -15,6 +15,7 @@ import folium
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from plotly.subplots import make_subplots
 from streamlit_folium import st_folium
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,11 @@ SRC_DIR = ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from vietflood.schemas import SpaceToGroundHandoff  # noqa: E402
+from vietflood.schemas import (  # noqa: E402
+    SpaceToGroundHandoff,
+    load_assimilation_payload,
+    summarize_assimilation_bundle,
+)
 
 OUT_DIR = ROOT / "outputs" / "vietnam_case"
 REPORTS_DIR = ROOT / "reports"
@@ -361,17 +366,142 @@ def main() -> None:
 
     # ---------------- TAB 4: DIGITAL TWIN ROADMAP & SCHEMAS ----------------
     with tab4:
-        st.subheader("Space-to-Ground Handoff Packets (Sister Repo Contract)")
-        st.caption("Consumed from `cubesat-onboard-edge-ai` to route cloudy scenes to `SAR_PRIORITY_FALLBACK`.")
-        st.json(handoff_raw)
-
-        st.subheader("Hydrological Telemetry Assimilation Schema (Digital Shadow → Digital Twin)")
+        st.subheader("Digital Shadow → Operational Digital Twin: Telemetry Assimilation Prototype")
         st.caption(
-            "Upgrading this one-way Geospatial Digital Shadow into an Operational Digital Twin requires "
-            "live meteorological/hydrological station telemetry calibrating a hydrodynamic forecast model."
+            "Reconstructed historical Oct 2020 benchmark for **Le Thuy hydrological station** "
+            "(Kien Giang River — NCHMF Alarm I/II/III = `1.2 / 2.2 / 2.7 m`; Oct 19 historic peak = `4.88 m`, "
+            "`+0.97 m` above the 1979 record `3.91 m`), validated live against `AssimilationPayload`."
         )
-        if (SCHEMAS_DIR / "hydro_telemetry_assimilation.schema.json").exists():
-            st.json(load_json(SCHEMAS_DIR / "hydro_telemetry_assimilation.schema.json"))
+
+        hydro_path = OUT_DIR / "hydro_telemetry_sample.json"
+        if hydro_path.exists():
+            payload = load_assimilation_payload(hydro_path)
+            t_sum = summarize_assimilation_bundle(payload)
+
+            st.success(
+                f"Schema Validated (`AssimilationPayload v{payload.schema_version}`): "
+                f"**{t_sum['station_name']} (`{t_sum['station_id']}`)** · "
+                f"{t_sum['num_river_observations']} river stage & {t_sum['num_rain_observations']} rain gauge records · "
+                f"Peak status: **{t_sum['peak_alarm_status']}** (`+{t_sum['exceedance_above_alarm3_m']:.2f} m` above Alarm III)."
+            )
+
+            k1, k2, k3, k4 = st.columns(4)
+            k1.metric("Gauging Station", f"{t_sum['station_name']}", t_sum["basin_name"])
+            k2.metric(
+                "Historic Peak Stage",
+                f"{t_sum['peak_water_level_m']:.2f} m",
+                f"+{t_sum['exceedance_above_alarm3_m']:.2f} m vs Alarm III",
+                delta_color="inverse",
+            )
+            k3.metric(
+                "Peak 24h Rainfall",
+                f"{t_sum['peak_rainfall_24h_mm']:.0f} mm",
+                f"1h peak: {t_sum['peak_rainfall_1h_mm']:.1f} mm",
+            )
+            k4.metric(
+                "Peak SAR Inland Water",
+                f"{t_sum['satellite_extent_km2']:.2f} km²",
+                f"Mode: {t_sum['satellite_sensor_mode']}",
+            )
+
+            # Dual-axis Hydrograph: River Stage (m) vs Satellite Flood Extent (km²)
+            river_times = [o.timestamp_utc.isoformat() for o in payload.river_observations]
+            river_levels = [o.water_level_m for o in payload.river_observations]
+            rain_times = [o.timestamp_utc.isoformat() for o in payload.rain_observations]
+            rain_24h = [o.rainfall_mm_24h for o in payload.rain_observations]
+
+            sat_times = [
+                "2020-09-24T11:00:00+00:00",
+                "2020-10-18T11:00:00+00:00",
+                "2020-11-23T11:00:00+00:00",
+            ]
+            sat_extents = [
+                areas["permanent_water_km2"],
+                areas["peak_total_water_km2"],
+                areas["post_total_water_km2"],
+            ]
+
+            fig_twin = make_subplots(specs=[[{"secondary_y": True}]])
+            fig_twin.add_trace(
+                go.Scatter(
+                    x=river_times,
+                    y=river_levels,
+                    mode="lines+markers",
+                    name="River Stage — Le Thuy (m)",
+                    line=dict(color="#1f77b4", width=3),
+                    marker=dict(size=8),
+                ),
+                secondary_y=False,
+            )
+            fig_twin.add_trace(
+                go.Scatter(
+                    x=sat_times,
+                    y=sat_extents,
+                    mode="markers+text",
+                    name="Satellite SAR Inland Water (km²)",
+                    marker=dict(color="#e63946", size=13, symbol="diamond"),
+                    text=[f"{v:.1f} km²" for v in sat_extents],
+                    textposition="top center",
+                ),
+                secondary_y=True,
+            )
+
+            for lvl, lbl, col in (
+                (t_sum["alarm_level_1_m"], "Alarm I (1.2 m)", "#2a9d8f"),
+                (t_sum["alarm_level_2_m"], "Alarm II (2.2 m)", "#f4a261"),
+                (t_sum["alarm_level_3_m"], "Alarm III (2.7 m)", "#e63946"),
+                (3.91, "1979 Historic Record (3.91 m)", "#6c757d"),
+            ):
+                if lvl is not None:
+                    fig_twin.add_hline(
+                        y=lvl,
+                        line_dash="dash",
+                        line_color=col,
+                        annotation_text=lbl,
+                        annotation_position="top left",
+                        secondary_y=False,
+                    )
+
+            fig_twin.update_layout(
+                title="Le Thuy Hydrograph (River Stage & Alarm Levels) vs. Sentinel-1 Flood Extent",
+                height=420,
+                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+                margin=dict(l=20, r=20, t=60, b=20),
+            )
+            fig_twin.update_yaxes(title_text="River Stage (m, station datum)", range=[0, 5.5], secondary_y=False)
+            fig_twin.update_yaxes(title_text="Satellite Inland Water Extent (km²)", range=[0, 115], secondary_y=True)
+            st.plotly_chart(fig_twin, width="stretch")
+
+            fig_rain = go.Figure(
+                go.Bar(
+                    x=rain_times,
+                    y=rain_24h,
+                    marker_color="#457b9d",
+                    text=[f"{v:.0f}" for v in rain_24h],
+                    textposition="outside",
+                    name="24h Rainfall (mm)",
+                )
+            )
+            fig_rain.update_layout(
+                title="24-Hour Accumulated Rainfall Telemetry (mm)",
+                yaxis_title="Rainfall (mm / 24h)",
+                height=260,
+                margin=dict(l=20, r=20, t=45, b=20),
+            )
+            st.plotly_chart(fig_rain, width="stretch")
+
+        st.divider()
+        c_left, c_right = st.columns(2)
+        with c_left:
+            with st.expander("Space-to-Ground Handoff Packets (from `cubesat-onboard-edge-ai`)", expanded=False):
+                st.json(handoff_raw)
+        with c_right:
+            with st.expander("Hydrological Telemetry Assimilation JSON Schema", expanded=False):
+                if (SCHEMAS_DIR / "hydro_telemetry_assimilation.schema.json").exists():
+                    st.json(load_json(SCHEMAS_DIR / "hydro_telemetry_assimilation.schema.json"))
+        if hydro_path.exists():
+            with st.expander("Validated Le Thuy Oct 2020 Telemetry Bundle (`hydro_telemetry_sample.json`)", expanded=False):
+                st.json(load_json(hydro_path))
 
 
 if __name__ == "__main__":

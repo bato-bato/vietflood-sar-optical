@@ -1,0 +1,144 @@
+{
+  "schema_version": "1.0.0",
+  "aoi_name": "quang_binh_oct2020_flood",
+  "window_start_utc": "2020-09-24T00:00:00Z",
+  "window_end_utc": "2020-11-24T00:00:00Z",
+  "satellite_extent_km2": 90.324,
+  "satellite_sensor_mode": "sar_only",
+  "stations": [
+    {
+      "station_id": "VN-QB-LETHUY",
+      "station_name": "Le Thuy",
+      "basin_name": "Kien Giang - Nhat Le",
+      "latitude": 17.22,
+      "longitude": 106.79,
+      "datum_m": 0.0,
+      "alarm_level_1_m": 1.2,
+      "alarm_level_2_m": 2.2,
+      "alarm_level_3_m": 2.7
+    }
+  ],
+  "rain_observations": [
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-09-24T11:00:00Z",
+      "rainfall_mm_1h": 1.2,
+      "rainfall_mm_24h": 14.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-16T12:00:00Z",
+      "rainfall_mm_1h": 18.5,
+      "rainfall_mm_24h": 145.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-17T12:00:00Z",
+      "rainfall_mm_1h": 34.0,
+      "rainfall_mm_24h": 285.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-18T11:00:00Z",
+      "rainfall_mm_1h": 42.6,
+      "rainfall_mm_24h": 368.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-19T02:00:00Z",
+      "rainfall_mm_1h": 28.4,
+      "rainfall_mm_24h": 312.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-21T12:00:00Z",
+      "rainfall_mm_1h": 6.5,
+      "rainfall_mm_24h": 54.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-24T12:00:00Z",
+      "rainfall_mm_1h": 2.0,
+      "rainfall_mm_24h": 18.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-11-23T11:00:00Z",
+      "rainfall_mm_1h": 3.5,
+      "rainfall_mm_24h": 32.0,
+      "quality_flag": "good"
+    }
+  ],
+  "river_observations": [
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-09-24T11:00:00Z",
+      "water_level_m": 0.65,
+      "discharge_m3s": 95.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-16T12:00:00Z",
+      "water_level_m": 1.95,
+      "discharge_m3s": 420.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-17T12:00:00Z",
+      "water_level_m": 2.95,
+      "discharge_m3s": 890.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-18T11:00:00Z",
+      "water_level_m": 4.11,
+      "discharge_m3s": 1460.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-18T17:00:00Z",
+      "water_level_m": 4.73,
+      "discharge_m3s": 1760.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-19T02:00:00Z",
+      "water_level_m": 4.88,
+      "discharge_m3s": 1850.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-21T12:00:00Z",
+      "water_level_m": 3.45,
+      "discharge_m3s": 1120.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-10-24T12:00:00Z",
+      "water_level_m": 1.85,
+      "discharge_m3s": 380.0,
+      "quality_flag": "good"
+    },
+    {
+      "station_id": "VN-QB-LETHUY",
+      "timestamp_utc": "2020-11-23T11:00:00Z",
+      "water_level_m": 1.15,
+      "discharge_m3s": 190.0,
+      "quality_flag": "good"
+    }
+  ]
+}
