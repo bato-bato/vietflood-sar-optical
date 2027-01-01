@@ -10,6 +10,11 @@ from vietflood.schemas.space_handoff import (
     InferenceRoutingMode,
     SpaceToGroundHandoff,
 )
+from vietflood.schemas.telemetry_assimilation import (
+    classify_alarm_level,
+    load_assimilation_payload,
+    summarize_assimilation_bundle,
+)
 
 __all__ = [
     "AssimilationPayload",
@@ -18,4 +23,7 @@ __all__ = [
     "RainGaugeObservation",
     "RiverGaugeObservation",
     "SpaceToGroundHandoff",
+    "classify_alarm_level",
+    "load_assimilation_payload",
+    "summarize_assimilation_bundle",
 ]
